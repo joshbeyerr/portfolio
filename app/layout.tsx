@@ -6,6 +6,7 @@ import { SiteAudioProvider } from "@/components/site-audio";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://portfolio-ashen-one-60.vercel.app"),
   title: {
     default: "Joshua Beyer | Software Engineer",
     template: "%s",
