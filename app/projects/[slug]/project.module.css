@@ -1,5 +1,6 @@
 /* The article stays centred. The arrow and headings sit just to its left. */
-.layout > header {
+.layout > header,
+.layout > footer {
   grid-column: 1 / -1;
 }
 
@@ -57,7 +58,8 @@
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 712px minmax(0, 1fr);
-    align-content: start;
+    /* The article takes the spare height, so the footer ends up at the bottom. */
+    grid-template-rows: auto 1fr auto;
   }
 
   .side {
@@ -124,8 +126,7 @@
   color: var(--muted);
 }
 
-.page p,
-.page ul {
+.page p {
   margin: 0;
   text-wrap: pretty;
 }
@@ -144,7 +145,7 @@
 }
 
 .section {
-  margin-top: 20px;
+  margin-top: 30px;
 }
 
 .section h2 {
@@ -167,36 +168,12 @@
   }
 }
 
-.section p + p,
-.section ul + p {
-  margin-top: 10px;
-}
-
-.section p + ul {
-  margin-top: 8px;
-}
-
-.section ul {
-  display: grid;
-  gap: 8px;
-  padding-left: 18px;
-  list-style: disc;
-}
-
-.section li::marker {
-  color: var(--muted);
-}
-
-.section strong {
-  font-weight: 600;
-}
-
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 24px;
-  margin-top: 28px;
+  margin-top: 36px;
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
 }

@@ -348,6 +348,43 @@ html[data-intro="on"] .facts {
   position: relative;
 }
 
+/* Part of the record's link, but outside its box, so the record itself stays put. */
+.record-hint {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 6px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--muted);
+  opacity: 0.8;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+.record-hint svg {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Room for the hint beside the last link. */
+.music-tool:has(.record-hint) {
+  margin-left: 84px;
+}
+
+@media (hover: hover) {
+  .record:hover .record-hint {
+    color: var(--ink);
+    opacity: 1;
+  }
+
+  .record:hover .record-hint svg {
+    transform: translateX(2px);
+  }
+}
+
 /* The top padding bridges the gap, so moving down to the panel keeps it open. */
 .music-drop {
   position: absolute;
@@ -553,11 +590,6 @@ html[data-intro="on"] .facts {
     display: inline-flex;
   }
 
-  /* No room for a sixth tab. The contact page links to it instead. */
-  .landing-nav .landing-nav-wide {
-    display: none;
-  }
-
   /* Phones get the tabs and nothing else. */
   .landing-topbar {
     gap: 8px;
@@ -633,6 +665,107 @@ html[data-intro="on"] .facts {
     font-size: 12.5px;
     letter-spacing: -0.03em;
   }
+}
+
+/* From any page to any other: the old one clears first, then the new one settles in. */
+::view-transition {
+  /* The next click doesn't have to wait. */
+  pointer-events: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: page-out 170ms cubic-bezier(.4, 0, 1, 1) both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-in 420ms cubic-bezier(.2, .8, .2, 1) 150ms both;
+}
+
+/* The page colour is different around the records, so it changes in step with the top bar. */
+html:active-view-transition body {
+  transition: background-color 420ms ease;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(.top-bar),
+::view-transition-new(.top-bar) {
+  animation-duration: 420ms;
+  animation-timing-function: ease;
+}
+
+/* The tabs wait for the hint to fade before sliding into its place. */
+::view-transition-group(.tabs) {
+  animation-duration: 460ms;
+  animation-delay: 90ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.5, 0, .15, 1);
+}
+
+::view-transition-old(.tabs),
+::view-transition-new(.tabs) {
+  animation-duration: 300ms;
+}
+
+/* The hint is out of the way before the tabs come over, and back once they have left. */
+.record-hint {
+  view-transition-name: hint;
+}
+
+::view-transition-old(hint):only-child {
+  animation: page-out 130ms ease both;
+}
+
+::view-transition-new(hint):only-child {
+  animation: page-out 260ms ease 400ms reverse both;
+}
+
+/* The browser's back and forward buttons skip all of this, so their pages fade in on their own.
+   Phones already have a swipe. See lib/return-home.ts. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-stepped] .content-page > :not(.landing-topbar) {
+    animation: page-in 420ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The cabin covers everything while the page behind it changes, so that change is instant. */
+html:has([data-cabin])::view-transition-group(*),
+html:has([data-cabin])::view-transition-old(*),
+html:has([data-cabin])::view-transition-new(*) {
+  animation: none !important;
+}
+
+html:has([data-cabin])::view-transition-old(*) {
+  display: none;
+}
+
+/* The browser can show a frame with nothing on it while the page changes, so that is dark too. */
+html:has([data-cabin="dark"])::view-transition,
+html:has([data-cabin="dark"]) body {
+  background: #0b0806;
+}
+
+/* New pieces of a page are normally drawn last, which would put them in front of it. */
+html:has([data-cabin])::view-transition-group(*) {
+  visibility: hidden;
+}
+
+html:has([data-cabin])::view-transition-group(cabin) {
+  z-index: 1;
+  visibility: visible;
 }
 
 /* A card's title and logo on their way to the page it opens, or back. */

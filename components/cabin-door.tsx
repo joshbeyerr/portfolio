@@ -4,7 +4,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { setDoor, setWayIn } from "@/lib/cabin-door";
+import { setDoor, setWayIn, type From } from "@/lib/cabin-door";
 import styles from "./cabin-door.module.css";
 
 /* All cut or made from one photo of a door. */
@@ -25,6 +25,8 @@ const HEIGHT = 936;
 const DISTANCE = 1100;
 /** The outline of the doorway. */
 const OUTLINE = "M0 522V55Q21 38 53 21Q95 0 145 0Q195 0 238 21Q266 35 291 53V522Z";
+/** How far back the walk up to the door begins, in picture pixels. */
+const APPROACH = 330;
 /** Slices of the frame, one behind the other, that make the wall look thick. */
 const FRAME = [0, 1, 2, 3, 4, 5, 6, 7];
 
@@ -33,29 +35,38 @@ type Scene = {
   scale: number;
   /** How far to walk before the doorway is wider than the window. */
   walk: number;
+  /** What was clicked. The dark closes in on it. */
+  from: From;
 };
 
 /** Fits the whole door, with wall to every edge of the window. */
-function measure(): Scene {
+function measure(from: From): Scene {
   const { innerWidth: width, innerHeight: height } = window;
   /* On a wide window the ground and the top logs go first, before the ends of the cabin show. */
   const tall = Math.min(745, Math.max(645, (1344 * height) / width));
   const scale = Math.max(Math.min(width / 410, height / tall), width / WIDTH, height / HEIGHT);
   const closeness = 1.15 * Math.max(width / (276 * scale), height / (430 * scale), 1.6);
-  return { scale, walk: DISTANCE * scale * (1 - 1 / closeness) };
+  return { scale, from, walk: DISTANCE * scale * (1 - 1 / closeness) };
 }
 
 /**
- * A cabin door between the rest of the site and the vinyl page. It covers the window, the page
- * changes behind it, and then it opens and the camera walks through onto the real page.
+ * A cabin door between the rest of the site and the vinyl page. The page goes dark around the
+ * record that was clicked, and changes while nobody can see it. A lamp comes on in a small window,
+ * the cabin appears around it, and the door opens onto the real page.
  * Plays once per visit. A click or Escape hurries it along.
  */
 export function CabinDoor() {
   const router = useRouter();
   const pathname = usePathname();
   const [scene, setScene] = useState<Scene | null>(null);
-  const root = useRef<HTMLDivElement | null>(null);
   const world = useRef<HTMLDivElement | null>(null);
+  const root = useRef<HTMLDivElement | null>(null);
+  const iris = useRef<HTMLDivElement | null>(null);
+  const shut = useRef<HTMLDivElement | null>(null);
+  const camera = useRef<HTMLDivElement | null>(null);
+  const night = useRef<HTMLDivElement | null>(null);
+  const lamp = useRef<HTMLDivElement | null>(null);
+  const edge = useRef<HTMLDivElement | null>(null);
   const door = useRef<HTMLDivElement | null>(null);
   const shade = useRef<HTMLDivElement | null>(null);
   const spill = useRef<HTMLImageElement | null>(null);
@@ -83,12 +94,12 @@ export function CabinDoor() {
       Promise.all(loading).then(() => { ready = true; }, () => {});
     }, 1200);
 
-    setDoor(() => {
+    setDoor((from) => {
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!ready || still || used.current || location.pathname === "/vinyl") return false;
       used.current = true;
       setWayIn(new Promise((resolve) => { inside.current = resolve; }));
-      setScene(measure());
+      setScene(measure(from));
       return true;
     });
     return () => {
@@ -131,11 +142,35 @@ export function CabinDoor() {
     window.addEventListener("keydown", onKey);
 
     const enter = async () => {
-      await move(root.current, [{ opacity: 0 }, { opacity: 1 }], 320, "ease-out");
+      move(iris.current, [{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], 720, "linear");
+      move(shut.current, [{ opacity: 0 }, { opacity: 1 }], 300, "ease-in", 400);
+      await move(iris.current, [{ transform: "scale(45)" }, { transform: "scale(5)" }], 720, "cubic-bezier(.45, 0, .3, 1)");
       if (gone) return;
+      /* The cabin is all dark too, so nobody sees the swap. */
+      camera.current?.style.setProperty("visibility", "visible");
+      light.current?.style.setProperty("visibility", "visible");
+      iris.current?.style.setProperty("visibility", "hidden");
+      shut.current?.style.setProperty("visibility", "hidden");
+      root.current?.setAttribute("data-cabin", "dark");
       router.push("/vinyl");
-      /* The page changes while nothing moves, so it can't make the door stutter. */
-      await Promise.all([page, wait(420)]);
+      /* The page changes while there is nothing to see, so it can't make anything stutter. */
+      await page;
+      if (gone) return;
+      move(lamp.current, [{ opacity: 0 }, { opacity: 1 }], 380, "ease-out");
+      await wait(300);
+      if (gone) return;
+      root.current?.setAttribute("data-cabin", "");
+
+      const back = -APPROACH * scene.scale;
+      move(night.current, [{ opacity: 1 }, { opacity: 0 }], 900, "cubic-bezier(.4, 0, .5, 1)");
+      move(lamp.current, [{ opacity: 1 }, { opacity: 0 }], 600, "ease-in-out", 450);
+      move(edge.current, [{ opacity: 1 }, { opacity: 0 }], 500, "ease-in", 550);
+      move(
+        world.current,
+        [{ transform: `translateZ(${back}px)` }, { transform: "translateZ(0)" }],
+        1150, "cubic-bezier(.3, 0, .2, 1)",
+      );
+      await wait(680);
       if (gone) return;
 
       const swing = "cubic-bezier(.5, .02, .25, 1)";
@@ -167,16 +202,19 @@ export function CabinDoor() {
   return (
     <div
       ref={root}
+      data-cabin=""
       className={styles.door}
       style={{ "--s": `${scene.scale}px`, "--w": WIDTH, "--h": HEIGHT } as CSSProperties}
       aria-hidden="true"
       onClick={() => hurry.current()}
     >
+      <div ref={iris} className={styles.iris} style={{ left: scene.from.x, top: scene.from.y }} />
+      <div ref={shut} className={styles.shut} />
       <div ref={light} className={styles.light}>
         <img src={ROOM} alt="" />
       </div>
-      <div className={styles.camera}>
-        <div ref={world} className={styles.world}>
+      <div ref={camera} className={styles.camera}>
+        <div ref={world} className={styles.world} style={{ transform: `translateZ(${-APPROACH * scene.scale}px)` }}>
           {FRAME.map((slice) => (
             <svg
               key={slice}
@@ -195,6 +233,11 @@ export function CabinDoor() {
           </div>
           <img className={styles.wall} src={WALL} alt="" />
           <img ref={spill} className={styles.spill} src={LIT} alt="" />
+          <div ref={edge} className={styles.edge} />
+          <div ref={night} className={styles.night} />
+          <div ref={lamp} className={styles.lamp}>
+            <img src={GLASS} alt="" />
+          </div>
         </div>
       </div>
     </div>

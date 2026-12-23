@@ -1,0 +1,73 @@
+.list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px;
+  align-items: baseline;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  transition: color 320ms ease;
+}
+
+.list li:last-child {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* Draws itself along the top of the one in focus. */
+.list li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.list li[data-focus="true"] {
+  color: var(--ink);
+}
+
+.list li[data-focus="true"]::before {
+  transform: scaleX(1);
+}
+
+.list h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.list p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 20px 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list li,
+  .list li::before {
+    transition: none;
+  }
+}

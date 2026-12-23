@@ -1,8 +1,10 @@
 "use client";
 
+/// <reference types="react/canary" />
+
 import Link from "next/link";
-import { Heart, Moon, Music2, Sun } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, Heart, Moon, Music2, Sun } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition } from "react";
 
 import { MusicPanel } from "@/components/music-panel";
 import { throughTheDoor } from "@/lib/cabin-door";
@@ -148,6 +150,12 @@ function MusicTool({ playback, active }: {
           throughTheDoor(event);
         }}
       >
+        {active ? null : (
+          <span className="record-hint">
+            Click me
+            <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+          </span>
+        )}
         <span className="record-vinyl" />
         <span className="record-sleeve">
           {playback?.albumImageUrl ? (
@@ -186,7 +194,7 @@ function useHomeSection(enabled: boolean) {
         return element !== null && element.getBoundingClientRect().top < window.innerHeight * 0.45;
       };
       setSection(
-        passed("projects") ? "/work#projects" : passed("selected-work") ? "/work#selected-work" : "/work",
+        passed("selected-work") ? "/work#selected-work" : "/work",
       );
     };
 
@@ -224,51 +232,57 @@ export function TopBar({ activePath, facts }: TopBarProps) {
   };
 
   return (
-    <header className="landing-topbar">
-      <Link href="/" className="landing-heart" aria-label="Home">
-        <Heart className="h-[15px] w-[15px] fill-current" strokeWidth={1.8} />
-      </Link>
-
-      {/* The records are enough to look at. */}
-      {activePath === "/vinyl" ? null : <Facts facts={allFacts} />}
-
-      <nav className="landing-nav" aria-label="Primary navigation">
-        {navigationItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`landing-nav-link ${item.href === "/resume" ? "landing-nav-wide" : ""}`}
-            aria-current={current === item.href ? "true" : undefined}
-          >
-            {item.label}
-          </Link>
-        ))}
-        {/* Phones don't have the record button. */}
-        <Link
-          href="/vinyl"
-          className="landing-nav-link landing-nav-phone"
-          aria-current={current === "/vinyl" ? "true" : undefined}
-          onClick={throughTheDoor}
-        >
-          Vinyl
+    /* The same bar on every page, so it holds still while the rest changes. */
+    <ViewTransition name="top-bar" share="top-bar" default="none">
+      <header className="landing-topbar">
+        <Link href="/" className="landing-heart" aria-label="Home">
+          <Heart className="h-[15px] w-[15px] fill-current" strokeWidth={1.8} />
         </Link>
-      </nav>
 
-      <div className="landing-tools">
-        <MusicTool playback={playback} active={activePath === "/vinyl"} />
-        <button
-          type="button"
-          className="theme-button"
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          onClick={handleThemeToggle}
-        >
-          {theme === "dark" ? (
-            <Sun className="h-[15px] w-[15px]" strokeWidth={1.6} />
-          ) : (
-            <Moon className="h-[15px] w-[15px]" strokeWidth={1.6} />
-          )}
-        </button>
-      </div>
-    </header>
+        {/* The records are enough to look at. */}
+        {activePath === "/vinyl" ? null : <Facts facts={allFacts} />}
+
+        {/* On its own, so it glides over when the hint beside it comes or goes. */}
+        <ViewTransition name="tabs" share="tabs" default="none">
+          <nav className="landing-nav" aria-label="Primary navigation">
+            {navigationItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="landing-nav-link"
+                aria-current={current === item.href ? "true" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {/* Phones don't have the record button. */}
+            <Link
+              href="/vinyl"
+              className="landing-nav-link landing-nav-phone"
+              aria-current={current === "/vinyl" ? "true" : undefined}
+              onClick={throughTheDoor}
+            >
+              Vinyl
+            </Link>
+          </nav>
+        </ViewTransition>
+
+        <div className="landing-tools">
+          <MusicTool playback={playback} active={activePath === "/vinyl"} />
+          <button
+            type="button"
+            className="theme-button"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={handleThemeToggle}
+          >
+            {theme === "dark" ? (
+              <Sun className="h-[15px] w-[15px]" strokeWidth={1.6} />
+            ) : (
+              <Moon className="h-[15px] w-[15px]" strokeWidth={1.6} />
+            )}
+          </button>
+        </div>
+      </header>
+    </ViewTransition>
   );
 }

@@ -5,6 +5,9 @@
 let visited = false;
 let leftAt: number | null = null;
 let goingBack = false;
+/** The page being shown. */
+let path = "";
+let settling = 0;
 
 /** True once any page has been shown, so nothing makes an entrance twice. */
 export function hasVisited() {
@@ -13,6 +16,7 @@ export function hasVisited() {
 
 export function markVisited() {
   visited = true;
+  path = window.location.pathname;
   /* A page that isn't home was reached, so an earlier "back" is over. */
   goingBack = false;
 }
@@ -41,5 +45,12 @@ export function takeReturnPoint() {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("popstate", goBackHome);
+  window.addEventListener("popstate", () => {
+    goBackHome();
+    if (window.location.pathname === path) return;
+    const root = document.documentElement;
+    root.dataset.stepped = "";
+    window.clearTimeout(settling);
+    settling = window.setTimeout(() => delete root.dataset.stepped, 700);
+  });
 }

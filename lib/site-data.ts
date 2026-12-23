@@ -9,11 +9,11 @@ export type Project = {
   role: string;
   /** The opening lines: what it is, in plain words. */
   summary: string;
-  /** Asked and answered. Items are for lists, with an optional bold name in front. */
+  /** Asked and answered. Items make a list, each with a short name. */
   sections: {
     question: string;
     answer?: string;
-    items?: { name?: string; body: string }[];
+    items?: { name: string; body: string }[];
   }[];
   skills: string[];
   /** Square logo from /public. */
@@ -47,7 +47,6 @@ export const profile = {
 export const navigationItems = [
   { label: "Home", href: "/work" },
   { label: "Work", href: "/work#selected-work" },
-  { label: "Projects", href: "/work#projects" },
   { label: "Resume", href: "/resume" },
   { label: "Contact", href: "/contact" },
 ];
@@ -178,9 +177,9 @@ export const projects: Project[] = [
       {
         question: "What did I do?",
         items: [
-          { body: "Cut financial processing from hours to minutes with Python and C# pipelines." },
-          { body: "Built for more than $5M in transactions a year." },
-          { body: "Designed the platform around ACID transactions, so records stay correct." },
+          { name: "Hours to minutes", body: "I cut financial processing from hours to minutes with Python and C# pipelines." },
+          { name: "$5M a year", body: "The platform was built for more than $5M in transactions a year." },
+          { name: "Correct records", body: "I designed it around ACID transactions, so records stay correct." },
         ],
       },
     ],
@@ -277,9 +276,9 @@ export const projects: Project[] = [
       {
         question: "What did I do?",
         items: [
-          { body: "Built bots that watched for limited releases and bought them: Jordans, Yeezys, Nike, Adidas, Supreme." },
-          { body: "Automated pricing and inventory tracking across marketplaces." },
-          { body: "Used the numbers to decide what to buy and what to skip." },
+          { name: "The bots", body: "They watched for limited releases and bought them: Jordans, Yeezys, Nike, Adidas, Supreme." },
+          { name: "Pricing and stock", body: "I automated pricing and inventory tracking across marketplaces." },
+          { name: "What to buy", body: "I used the numbers to decide what to buy and what to skip." },
         ],
       },
       {
@@ -302,9 +301,9 @@ export const projects: Project[] = [
       {
         question: "What did I do?",
         items: [
-          { body: "Labelled text for training their models. Some of it was English, some was code." },
-          { body: "Evaluated the data used to benchmark them." },
-          { body: "Reviewed datasets for quality." },
+          { name: "Labelling", body: "I labelled text for training their models. Some of it was English, some was code." },
+          { name: "Benchmarks", body: "I evaluated the data used to benchmark them." },
+          { name: "Reviews", body: "I reviewed datasets for quality." },
         ],
       },
       {
@@ -334,10 +333,10 @@ export const projects: Project[] = [
       {
         question: "What did I do?",
         items: [
-          { body: "Did the development, with one other person working alongside me. The founders ran the business and the plan." },
-          { body: "Built the matching between students and movers." },
-          { body: "Designed the booking and pricing flow." },
-          { body: "Made a dashboard where movers manage their jobs." },
+          { name: "Development", body: "I built it with one other person working alongside me. The founders ran the business and the plan." },
+          { name: "Matching", body: "I built the matching between students and movers." },
+          { name: "Booking", body: "I designed the booking and pricing flow." },
+          { name: "Mover dashboard", body: "I made a dashboard where movers manage their jobs." },
         ],
       },
       {
@@ -405,9 +404,9 @@ export const projects: Project[] = [
       {
         question: "What did I do?",
         items: [
-          { body: "Managed a budget of a few thousand dollars, for a club with hundreds of members." },
-          { body: "Handled reimbursements and event spending." },
-          { body: "Wrote Python tools that used AI to find potential sponsors." },
+          { name: "The budget", body: "I managed a few thousand dollars, for a club with hundreds of members." },
+          { name: "Spending", body: "I handled reimbursements and event spending." },
+          { name: "Finding sponsors", body: "I wrote Python tools that used AI to find potential sponsors." },
         ],
       },
     ],

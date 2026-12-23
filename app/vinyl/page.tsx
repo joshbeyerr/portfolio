@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Page } from "@/components/page";
 import { TopChrome } from "@/components/top-chrome";
 import { VinylRoom } from "@/components/vinyl-room";
 import styles from "@/components/vinyl-room.module.css";
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function VinylPage() {
   return (
-    <main className={`content-page ${styles.page}`}>
+    <Page className={styles.page}>
       <TopChrome activePath="/vinyl" />
       <VinylRoom records={vinylRecords} />
-    </main>
+    </Page>
   );
 }

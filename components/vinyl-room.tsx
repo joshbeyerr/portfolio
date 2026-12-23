@@ -190,6 +190,8 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
 
   const held = open ? all[open.index] : undefined;
   const { playing, load, play, stop } = useRecordPlayer();
+  /* Once one has been played, the hint has done its job. */
+  const [heard, setHeard] = useState(false);
 
   const pick = (index: number) => {
     const record = all[index];
@@ -272,7 +274,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
                 <b>{pointed.title}</b> {pointed.artist}
               </>
             ) : (
-              "A digital shelf of my real records. Explore."
+              "A digital shelf of my real records. Click to Explore."
             )}
           </p>
         </header>
@@ -334,7 +336,10 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
               pose={open.pose}
               calm={calm}
               playing={playing}
-              onPlay={play}
+              onPlay={() => {
+                setHeard(true);
+                play();
+              }}
               onStop={stop}
             />
           ) : null}
@@ -363,9 +368,15 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
               {held.song ? (
                 <p className={styles.song} data-playing={playing}>
                   <Volume2 size={15} strokeWidth={1.6} aria-hidden="true" />
-                  <a href={held.song.link} target="_blank" rel="noreferrer" aria-label={`${held.song.title} on Apple Music`}>
+                  <a href={held.song.link} target="_blank" rel="noreferrer" aria-label={`${held.song.title} on ${held.song.link.includes("deezer") ? "Deezer" : "Apple Music"}`}>
                     {held.song.title}
                   </a>
+                </p>
+              ) : null}
+              {held.song ? (
+                <p className={styles.hint} data-heard={heard}>
+                  <span>Hover over the record to listen</span>
+                  <span>Tap the record to listen</span>
                 </p>
               ) : null}
             </motion.div>

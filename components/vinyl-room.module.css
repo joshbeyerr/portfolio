@@ -286,6 +286,32 @@
   color: #f6f1e8;
 }
 
+.details .hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(246, 241, 232, 0.6);
+  transition: opacity 400ms ease;
+}
+
+.hint[data-heard="true"] {
+  opacity: 0;
+}
+
+/* The second wording is for touch screens. */
+.hint span + span {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint span {
+    display: none;
+  }
+
+  .hint span + span {
+    display: inline;
+  }
+}
+
 .controls {
   animation: appear 300ms ease;
   position: absolute;

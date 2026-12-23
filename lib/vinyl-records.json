@@ -60,9 +60,9 @@
     "photo": "/vinyl/something-anything.jpg",
     "color": "#4f2c4a",
     "song": {
-      "title": "It Wouldn't Have Made Any Difference",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/0a/cc/2f0acc52-c44e-2b83-a307-fa2e4e3bdef0/mzaf_9016247646684433405.plus.aac.p.m4a",
-      "link": "https://music.apple.com/ca/album/it-wouldnt-have-made-any-difference/1084074389?i=1084074839"
+      "title": "I Saw the Light",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/10/db/5f/10db5f04-8a8f-0831-5f75-8c0404b8da12/mzaf_5697883045967970363.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/i-saw-the-light/1084074389?i=1084074830"
     }
   },
   {
@@ -73,9 +73,9 @@
     "photo": "/vinyl/can-i-sing.jpg",
     "color": "#2b5fa0",
     "song": {
-      "title": "Cry Baby Cry",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview118/v4/e5/50/8c/e5508c6a-02f5-35e2-ab7c-246b200f80ec/mzaf_5194991743428387662.plus.aac.p.m4a",
-      "link": "https://music.apple.com/ca/album/cry-baby-cry/1443880810?i=1443881235"
+      "title": "Tokyo... Singin' in the City",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview118/v4/e2/6a/48/e26a48da-d015-fd1c-97d3-9bc77946c5b8/mzaf_2535001683958859628.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/tokyo-singin-in-the-city/1443880810?i=1443881056"
     }
   },
   {
@@ -112,9 +112,9 @@
     "photo": "/vinyl/youre-living-all-over-me.jpg",
     "color": "#15130f",
     "song": {
-      "title": "Little Fury Things",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/03/1a/a8031aa1-bf6b-3044-0ff8-fe1fde299b1c/mzaf_13498154555143921114.plus.aac.p.m4a",
-      "link": "https://music.apple.com/ca/album/little-fury-things/1497701141?i=1497701144"
+      "title": "The Lung",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6f/03/68/6f036878-d643-174c-a43c-ca79ce79fb8a/mzaf_16204165198629600988.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/the-lung/1497701141?i=1497701319"
     }
   },
   {
@@ -188,7 +188,12 @@
     "artist": "Geordie Greep",
     "year": "2024",
     "photo": "/vinyl/the-new-sound.jpg",
-    "color": "#f2c40f"
+    "color": "#f2c40f",
+    "song": {
+      "title": "Holy, Holy",
+      "preview": "/api/preview/2991583551",
+      "link": "https://www.deezer.com/track/2991583551"
+    }
   },
   {
     "id": "greg-mendez",
@@ -238,9 +243,9 @@
     "color": "#27477f",
     "photo": "/vinyl/baron-von-bullshit-rides-again.jpg",
     "song": {
-      "title": "The Good Times Are Killing Me",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/e1/93/cb/e193cb48-3820-b2a9-6855-3f6f4c87f4a0/mzaf_1210797358826791730.plus.aac.p.m4a",
-      "link": "https://music.apple.com/ca/album/the-good-times-are-killing-me/271240240?i=271240254"
+      "title": "Broke",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/d6/cc/f6/d6ccf66d-6155-988a-bb25-2705edf47af8/mzaf_1694782672756454021.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/broke/271240240?i=271240246"
     }
   },
   {

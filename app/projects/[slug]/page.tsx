@@ -6,7 +6,10 @@ import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { BrandMark } from "@/components/brand-mark";
+import { ItemList } from "@/components/item-list";
+import { Page } from "@/components/page";
 import { SectionNav } from "@/components/section-nav";
+import { SiteFooter } from "@/components/site-footer";
 import { Travel } from "@/components/travel";
 import { TopChrome } from "@/components/top-chrome";
 import { profile, projects } from "@/lib/site-data";
@@ -61,8 +64,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   }));
 
   return (
-    <main className={`content-page ${styles.layout}`}>
-      <TopChrome activePath={home} />
+    <Page className={styles.layout}>
+      <TopChrome activePath="/work#selected-work" />
 
       <aside className={styles.side}>
         <BackLink
@@ -131,14 +134,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <h2>{section.question}</h2>
             {section.answer ? <p>{section.answer}</p> : null}
             {section.items ? (
-              <ul>
-                {section.items.map((item) => (
-                  <li key={item.body}>
-                    {item.name ? <strong>{item.name}. </strong> : null}
-                    {item.body}
-                  </li>
-                ))}
-              </ul>
+              <ItemList items={section.items} />
             ) : null}
           </section>
         ))}
@@ -161,6 +157,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </Link>
         </footer>
       </article>
-    </main>
+
+      <SiteFooter />
+    </Page>
   );
 }

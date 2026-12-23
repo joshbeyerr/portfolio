@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { Page } from "@/components/page";
+import { SiteFooter } from "@/components/site-footer";
 import { TopChrome } from "@/components/top-chrome";
 
 type SiteShellProps = {
@@ -21,7 +23,7 @@ export function SiteShell({
   children,
 }: SiteShellProps) {
   return (
-    <main className="content-page">
+    <Page>
       <TopChrome activePath={activePath} />
 
       <section className="content-shell">
@@ -39,6 +41,8 @@ export function SiteShell({
 
         <div className="content-body">{children}</div>
       </section>
-    </main>
+
+      <SiteFooter />
+    </Page>
   );
 }

@@ -4,9 +4,23 @@
   z-index: 1000;
   inset: 0;
   overflow: hidden;
-  opacity: 0;
   cursor: default;
   touch-action: none;
+  --dark: #0b0806;
+  /* Keeps it in front while the page behind it changes. */
+  view-transition-name: cabin;
+}
+
+/* The dark, with a soft hole in it. Shrinking it closes the hole. */
+.iris {
+  position: absolute;
+  /* Small, and scaled up: it is soft enough not to show, and quick to draw. */
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax;
+  background: radial-gradient(circle closest-side, transparent, var(--dark) 6%);
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .door img {
@@ -15,9 +29,18 @@
 }
 
 /* What is on the other side, until the page takes over. */
+/* The last of the hole. */
+.shut {
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  opacity: 0;
+}
+
 .light {
   position: absolute;
   inset: 0;
+  visibility: hidden;
 }
 
 .light img {
@@ -29,6 +52,7 @@
 .camera {
   position: absolute;
   inset: 0;
+  visibility: hidden;
   perspective: calc(1100 * var(--s));
 }
 
@@ -123,6 +147,50 @@
   height: calc(878 * var(--s));
   opacity: 0;
   transform: translateZ(1px);
+}
+
+/* Nothing beyond the ends of the logs but night. Gone by the time the door is close. */
+.edge {
+  position: absolute;
+  inset: -1px;
+  background:
+    linear-gradient(90deg, var(--dark), transparent 13% 87%, var(--dark)),
+    linear-gradient(var(--dark), transparent 18% 86%, var(--dark));
+  box-shadow: 0 0 0 calc(1200 * var(--s)) var(--dark);
+  transform: translateZ(2px);
+}
+
+/* Too dark to see the cabin yet. */
+.night {
+  position: absolute;
+  inset: -100%;
+  background: var(--dark);
+  transform: translateZ(3px);
+  will-change: opacity;
+}
+
+/* The window in the door, which is all there is to see at first. */
+.lamp {
+  position: absolute;
+  top: calc(306 * var(--s));
+  left: calc(786 * var(--s));
+  width: calc(92 * var(--s));
+  height: calc(96 * var(--s));
+  opacity: 0;
+  transform: translateZ(4px);
+}
+
+.lamp::before {
+  content: "";
+  position: absolute;
+  inset: -170%;
+  background: radial-gradient(circle closest-side, rgb(255 176 84 / 0.34), rgb(255 160 70 / 0.1) 45%, transparent);
+}
+
+.lamp img {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 /* Night, with only the lamp on. */

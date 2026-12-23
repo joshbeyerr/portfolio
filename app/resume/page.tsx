@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 
+import { Page } from "@/components/page";
+import { SiteFooter } from "@/components/site-footer";
 import { TopChrome } from "@/components/top-chrome";
 import page from "@/public/resume.webp";
 import styles from "./resume.module.css";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <main className="content-page">
+    <Page>
       <TopChrome activePath="/resume" />
 
       <section className={styles.page}>
@@ -36,6 +38,8 @@ export default function ResumePage() {
           />
         </a>
       </section>
-    </main>
+
+      <SiteFooter />
+    </Page>
   );
 }
