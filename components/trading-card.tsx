@@ -51,6 +51,13 @@ function openTape() {
 const OPENING = openTape();
 const OPEN_PRICE = OPENING.prices[0];
 
+/* The market as it was when the card was last on a page, so coming back carries on from there. */
+let market = {
+  tape: OPENING,
+  trades: [] as Trade[],
+  position: { lots: 0, average: 0, banked: 0, traded: false },
+};
+
 function dollars(value: number, digits: number) {
   return `$${Math.abs(value).toLocaleString("en-CA", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
@@ -67,12 +74,19 @@ export function TradingCard(header: FeatureHeaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onScreen = useOnScreen(rootRef);
   /* The chart draws from these every frame. State only holds what the text needs. */
-  const tapeRef = useRef(OPENING);
-  const tradesRef = useRef<Trade[]>([]);
+  const tapeRef = useRef(market.tape);
+  const tradesRef = useRef(market.trades);
   const aimRef = useRef<number | null>(null);
-  const [price, setPrice] = useState(OPENING.prices[KEPT - 1]);
+  const [price, setPrice] = useState(() => market.tape.prices[market.tape.prices.length - 1]);
   const [aimed, setAimed] = useState<number | null>(null);
-  const [position, setPosition] = useState({ lots: 0, average: 0, banked: 0, traded: false });
+  const [position, setPosition] = useState(() => market.position);
+
+  useEffect(() => {
+    /* Read when the card closes, which is when the newest prices matter. */
+    return () => {
+      market = { tape: tapeRef.current, trades: tradesRef.current, position };
+    };
+  }, [position]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

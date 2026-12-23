@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { ReactNode, RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { hasVisited } from "@/lib/return-home";
 import styles from "./intro-animation.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -164,6 +165,8 @@ function IntroCursor({
 
 export function IntroAnimationProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<IntroPhase>("complete");
+  /* Only the first page of a visit gets the intro. */
+  const [returning] = useState(hasVisited);
   const aboutRefState = useRef<HTMLDivElement | null>(null);
 
   const registerAboutRef = useCallback(
@@ -186,8 +189,7 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
     const alreadyPlayed = sessionStorage.getItem(INTRO_STORAGE_KEY) === "1";
     const skipIntro = window.matchMedia(SKIP_INTRO_QUERY).matches;
 
-    if (alreadyPlayed || skipIntro) {
-      setPhase("complete");
+    if (returning || alreadyPlayed || skipIntro) {
       return;
     }
 
@@ -196,7 +198,7 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
     }, 50);
 
     return () => window.clearTimeout(initTimer);
-  }, []);
+  }, [returning]);
 
   /* The facts in the top bar sit outside this tree, and stay blurred until the last cards clear. */
   useEffect(() => {

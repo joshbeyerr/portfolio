@@ -78,13 +78,16 @@ function readArc(from: Point, to: Point) {
 
 const SIGNAL_SECONDS = 4.4;
 
+/* Outside the card, so the globe hasn't moved when the page is opened again. */
+const globeView = { turn: 62 * RADIANS, tilt: 24 * RADIANS, spin: 0, dragging: false };
+
 /** Signals from around the world, landing in Toronto. Drag to spin it; a plain click opens the page. */
 export function GlobeCard(header: FeatureHeaderProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onScreen = useOnScreen(rootRef);
   /* Kept outside the drawing loop, so the globe picks up where it left off. */
-  const view = useRef({ turn: 62 * RADIANS, tilt: 24 * RADIANS, spin: 0, dragging: false });
+  const view = useRef(globeView);
 
   useEffect(() => {
     const canvas = canvasRef.current;

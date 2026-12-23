@@ -111,7 +111,7 @@ export const projects: Project[] = [
       {
         question: "What did I do as an intern?",
         answer:
-          "I joined as an intern from January to August 2026, on the Market Risk Insights team. One endpoint there took 30 seconds to respond, when it didn't crash. I traced it to database calls that grew exponentially and got it down to a few seconds. I also built regression suites in Cucumber and helped with a tool for managing failures across applications.",
+          "I did two four-month internships in 2026. The first was on the Market Risk Insights team. One endpoint there took 30 seconds to respond, when it didn't crash. I traced it to database calls that grew exponentially and got it down to a few seconds. I also built the team's first automated regression suites in Cucumber, and helped with a tool for managing failures across applications. The second was on FICC Unified Desktop, the team I'm on now. I worked with traders to make their applications easier and faster to use, and helped DevOps bring down our cloud costs.",
       },
     ],
     skills: ["React", "Node.js", "Java", "Golang", "SQL", "Solace", "Cucumber"],

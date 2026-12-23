@@ -6,6 +6,11 @@
   animation: sky-in 700ms ease both;
 }
 
+/* Already faded in once. */
+:global([data-settled]) :is(.sky, .front) {
+  animation: none;
+}
+
 .body {
   position: absolute;
   left: var(--body-left);

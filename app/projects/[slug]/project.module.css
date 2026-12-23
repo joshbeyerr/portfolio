@@ -1,4 +1,4 @@
-/* The article stays centred. The arrow and headings sit in the empty space to its left. */
+/* The article stays centred. The arrow and headings sit just to its left. */
 .layout > header {
   grid-column: 1 / -1;
 }
@@ -64,9 +64,12 @@
     position: sticky;
     top: 44px;
     align-self: start;
-    width: 190px;
-    margin: 0;
-    padding: 28px 0 0 14px;
+    /* As wide as its longest heading, so it always ends the same distance from the text. */
+    justify-self: end;
+    width: max-content;
+    max-width: 180px;
+    margin: 0 20px 0 0;
+    padding: 28px 0 0;
   }
 
   .contents {

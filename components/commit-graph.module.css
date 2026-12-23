@@ -112,6 +112,11 @@
   animation: graph-draw 1.5s cubic-bezier(.22, 1, .36, 1) both;
 }
 
+/* Already drawn once. */
+:global([data-settled]) .graphActive .columns {
+  animation: none;
+}
+
 .scrubber {
   position: absolute;
   inset: 0;

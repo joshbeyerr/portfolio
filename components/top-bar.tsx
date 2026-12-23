@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { MusicPanel } from "@/components/music-panel";
 import { navigationItems } from "@/lib/site-data";
+import { isGoingBack, markVisited } from "@/lib/return-home";
 import type { SpotifyPlayback } from "@/lib/spotify";
 import { trivia } from "@/lib/trivia";
 import { usePlayback } from "@/lib/use-playback";
@@ -30,6 +31,9 @@ function subscribeToTheme(onChange: () => void) {
 
 const FACT_SECONDS = 5;
 
+/* The line that was showing when the last page closed, so a new page picks up from it. */
+let lastLine: string | null = null;
+
 function shuffle(items: string[]) {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
@@ -45,10 +49,14 @@ function shuffle(items: string[]) {
  */
 function Facts({ facts }: { facts: string[] }) {
   /* Opens on a fixed line, so the server and the browser agree. */
-  const [line, setLine] = useState({ now: facts[0] ?? trivia[0], past: "" });
+  const [line, setLine] = useState(() => ({ now: lastLine ?? facts[0] ?? trivia[0], past: "" }));
   const [held, setHeld] = useState(false);
   const turn = useRef(0);
   const deck = useRef<string[]>([]);
+
+  useEffect(() => {
+    lastLine = line.now;
+  }, [line]);
 
   const advance = useCallback(() => {
     turn.current += 1;
@@ -87,7 +95,7 @@ function Facts({ facts }: { facts: string[] }) {
           {line.past}
         </span>
       ) : null}
-      <span key={line.now} data-state="active">
+      <span key={line.now} data-state={line.past ? "active" : "still"}>
         {line.now}
       </span>
     </button>
@@ -155,9 +163,15 @@ function MusicTool({ playback, active }: {
   );
 }
 
+let lastSection = "/work";
+
 /** Which part of the home page is on screen, named by its link in the navigation. */
 function useHomeSection(enabled: boolean) {
-  const [section, setSection] = useState("/work");
+  const [section, setSection] = useState(() => (isGoingBack() ? lastSection : "/work"));
+
+  useEffect(() => {
+    if (enabled) lastSection = section;
+  }, [enabled, section]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -187,6 +201,9 @@ function useHomeSection(enabled: boolean) {
 
 export function TopBar({ activePath, facts }: TopBarProps) {
   const playback = usePlayback();
+
+  useEffect(markVisited, []);
+
   const song = playback
     ? `${playback.isPlaying ? "Listening to" : "Last played"} ${playback.trackName} by ${playback.artistName}`
     : null;

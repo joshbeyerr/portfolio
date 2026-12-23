@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { ContactGlyph, contactLinkProps } from "@/components/contact-channels";
@@ -23,6 +23,7 @@ import { GlobeCard } from "./globe-card";
 import { ResydCard } from "./resyd-card";
 import { TradingCard } from "./trading-card";
 import type { GithubActivity } from "@/lib/github";
+import { hasVisited, leaveHome, takeReturnPoint } from "@/lib/return-home";
 import { usePointedCard } from "@/lib/use-pointed-card";
 import { useTwoScreens } from "@/lib/use-two-screens";
 import { TorontoSky } from "./toronto-sky";
@@ -49,6 +50,10 @@ const resydProject = getProject("get-resyd");
 const inBetweenProject = getProject("in-between-spaces");
 const westernuProject = getProject("westernu-ai");
 const fallbackAlbumImages = ["/album/IMG_1905.JPEG"];
+
+/* Kept between visits, so coming back doesn't load them again from nothing. */
+let lastImages = fallbackAlbumImages;
+let lastWeather: WorkWeatherSnapshot | null = null;
 
 type AlbumImagePayload = {
   images: string[];
@@ -130,7 +135,7 @@ function TorontoTimeCard() {
 }
 
 function PhotoAlbumCard() {
-  const [images, setImages] = useState<string[]>(fallbackAlbumImages);
+  const [images, setImages] = useState<string[]>(() => lastImages);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -151,12 +156,13 @@ function PhotoAlbumCard() {
           payload.images.length > 0 ? payload.images : fallbackAlbumImages;
 
         if (!cancelled) {
+          lastImages = nextImages;
           setImages(nextImages);
           setActiveIndex((current) => Math.min(current, nextImages.length - 1));
         }
       } catch {
         if (!cancelled) {
-          setImages(fallbackAlbumImages);
+          setImages(lastImages);
           setActiveIndex(0);
         }
       }
@@ -243,8 +249,8 @@ function ContactStrip() {
 }
 
 function WeatherCard() {
-  const [weather, setWeather] = useState<WorkWeatherSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [weather, setWeather] = useState(() => lastWeather);
+  const [loading, setLoading] = useState(() => lastWeather === null);
   const now = useCurrentMinute();
 
   useEffect(() => {
@@ -263,11 +269,12 @@ function WeatherCard() {
         const payload = (await response.json()) as WorkWeatherSnapshot;
 
         if (!cancelled) {
+          lastWeather = payload;
           setWeather(payload);
         }
       } catch {
         if (!cancelled) {
-          setWeather(null);
+          setWeather(lastWeather);
         }
       } finally {
         if (!cancelled) {
@@ -304,7 +311,8 @@ const REVEAL_DISTANCE = 280;
 
 /**
  * Project cards settle in with the scroll itself rather than on a timer. Nothing shows at the very
- * top of the page, and `offset` lets the second card in a row trail the first.
+ * top of the page, and `offset` lets the second card in a row trail the first. On the way back to
+ * the page they are simply there.
  */
 function ScrollReveal({
   children,
@@ -317,16 +325,19 @@ function ScrollReveal({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { scrollY } = useScroll();
-  const target = useMotionValue(0);
+  const target = useMotionValue(hasVisited() ? 1 : 0);
   const progress = useSpring(target, { stiffness: 170, damping: 30, mass: 0.6 });
   const opacity = useTransform(progress, [0, 1], [0, 1]);
   const y = useTransform(progress, [0, 1], [56, 0]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
     if (!element) {
       return;
     }
+
+    /* On the way back the page can still be moving to its place, and the cards go with it. */
+    const settledBy = hasVisited() ? performance.now() + 500 : 0;
 
     const update = () => {
       /* offsetTop ignores the transform, so the card's own movement can't feed back in. */
@@ -337,11 +348,14 @@ function ScrollReveal({
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const start = Math.max(0, top - window.innerHeight) + offset;
       const end = Math.max(start + 1, Math.min(start + REVEAL_DISTANCE, maxScroll));
-      const linear = Math.min(1, Math.max(0, (scrollY.get() - start) / (end - start)));
+      const linear = Math.min(1, Math.max(0, (window.scrollY - start) / (end - start)));
       target.set(1 - (1 - linear) ** 2);
+      if (performance.now() < settledBy) progress.jump(target.get());
     };
 
     update();
+    /* Starts wherever the page is, rather than springing there. */
+    progress.jump(target.get());
     const stop = scrollY.on("change", update);
     const observer = new ResizeObserver(update);
     observer.observe(document.body);
@@ -351,7 +365,7 @@ function ScrollReveal({
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [offset, scrollY, target]);
+  }, [offset, progress, scrollY, target]);
 
   return (
     <motion.div
@@ -362,6 +376,17 @@ function ScrollReveal({
       {children}
     </motion.div>
   );
+}
+
+/** Goes first in the page, so it has scrolled back before the cards work out where they are. */
+function ReturnPoint() {
+  useLayoutEffect(() => {
+    const point = takeReturnPoint();
+    if (point !== null) window.scrollTo({ top: point, behavior: "instant" });
+    return leaveHome;
+  }, []);
+
+  return null;
 }
 
 export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
@@ -379,6 +404,9 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
   });
 
   usePointedCard(shellRef, phase === "complete");
+
+  /* Coming back, the page is as it was left: same place, nothing making an entrance. */
+  const [returning] = useState(hasVisited);
 
   useEffect(() => {
     registerAboutRef(aboutRef);
@@ -408,14 +436,15 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
   };
 
   return (
-    <section ref={shellRef} className={styles.pageShell}>
+    <section ref={shellRef} className={styles.pageShell} data-settled={returning || undefined}>
+      <ReturnPoint />
       <div ref={firstRef} className={styles.firstScreen}>
         <div className={introStyles.heroGrid}>
         {/* ── AboutCard with voosh reveal ── */}
         <motion.div
           ref={aboutRef}
           className={`${introStyles.introAboutWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
-          initial={retroInitial}
+          initial={returning ? false : retroInitial}
           animate={aboutRevealed ? retroClear : retroInitial}
           transition={
             aboutRevealed
@@ -423,7 +452,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
               : { duration: 0 }
           }
         >
-          <StaticNoise visible={isAnimating && !aboutRevealed} />
+          {returning ? null : <StaticNoise visible={isAnimating && !aboutRevealed} />}
           <VooshGlow active={phase === "about-reveal"} />
           <article className={`${styles.card} ${styles.aboutCard}`}>
             <h1 className={styles.aboutTitle}>
@@ -439,7 +468,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
         {/* ── Cascade cards (click or scroll to reveal) ── */}
         <motion.div
           className={`${introStyles.introTimeWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
-          initial={retroInitial}
+          initial={returning ? false : retroInitial}
           animate={cascadeRevealed ? retroClear : retroInitial}
           transition={
             cascadeRevealed
@@ -447,7 +476,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
               : { duration: 0 }
           }
         >
-          <StaticNoise visible={isAnimating && !cascadeRevealed} />
+          {returning ? null : <StaticNoise visible={isAnimating && !cascadeRevealed} />}
           <VooshGlow active={phase === "cascade-reveal"} />
           {waitingForCascade && (
             <div className={introStyles.clickableOverlay} onClick={triggerCascade} />
@@ -457,7 +486,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
 
         <motion.div
           className={`${introStyles.introWeatherWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
-          initial={retroInitial}
+          initial={returning ? false : retroInitial}
           animate={cascadeRevealed ? retroClear : retroInitial}
           transition={
             cascadeRevealed
@@ -465,7 +494,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
               : { duration: 0 }
           }
         >
-          <StaticNoise visible={isAnimating && !cascadeRevealed} />
+          {returning ? null : <StaticNoise visible={isAnimating && !cascadeRevealed} />}
           <VooshGlow active={phase === "cascade-reveal"} />
           {waitingForCascade && (
             <div className={introStyles.clickableOverlay} onClick={triggerCascade} />

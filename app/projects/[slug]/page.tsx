@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/back-link";
 import { BrandMark } from "@/components/brand-mark";
 import { SectionNav } from "@/components/section-nav";
 import { Travel } from "@/components/travel";
@@ -64,13 +65,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <TopChrome activePath={home} />
 
       <aside className={styles.side}>
-        <Link
+        <BackLink
           href={home}
           className={styles.back}
           aria-label={project.category === "Project" ? "Back to projects" : "Back to work"}
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={1.5} />
-        </Link>
+        </BackLink>
         {/* One question and the skills fit on a screen, so there is nowhere to go. */}
         {headings.length > 2 ? <SectionNav sections={headings} className={styles.contents} /> : null}
       </aside>
