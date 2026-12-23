@@ -5,17 +5,17 @@ import "@fontsource/inter/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portfolio-ashen-one-60.vercel.app"),
+  metadataBase: new URL("https://www.joshuabeyer.xyz"),
   title: {
     default: "Joshua Beyer | Software Engineer",
     template: "%s",
   },
   description:
-    "Portfolio website for Joshua Beyer, a software engineer building thoughtful products across finance, AI, and product systems.",
+    "Software engineer in Toronto, building at TD Securities and Lapis.",
   openGraph: {
     title: "Joshua Beyer | Portfolio",
     description:
-      "Thoughtful digital products spanning finance, AI tooling, maps, and frontend craft.",
+      "Software engineer in Toronto, building at TD Securities and Lapis.",
     siteName: "Joshua Beyer Portfolio",
     type: "website",
   },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Joshua Beyer | Portfolio",
     description:
-      "Thoughtful digital products spanning finance, AI tooling, maps, and frontend craft.",
+      "Software engineer in Toronto, building at TD Securities and Lapis.",
   },
 };
 
