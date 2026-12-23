@@ -48,6 +48,7 @@ export const navigationItems = [
   { label: "Home", href: "/work" },
   { label: "Work", href: "/work#selected-work" },
   { label: "Projects", href: "/work#projects" },
+  { label: "Resume", href: "/resume" },
   { label: "Contact", href: "/contact" },
 ];
 

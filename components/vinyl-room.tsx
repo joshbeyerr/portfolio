@@ -271,7 +271,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
                 <b>{pointed.title}</b> {pointed.artist}
               </>
             ) : (
-              "Pull one out."
+              "A digital shelf of my real records. Explore."
             )}
           </p>
         </header>

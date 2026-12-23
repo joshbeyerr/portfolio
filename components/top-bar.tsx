@@ -216,7 +216,7 @@ export function TopBar({ activePath, facts }: TopBarProps) {
           <Link
             key={item.href}
             href={item.href}
-            className="landing-nav-link"
+            className={`landing-nav-link ${item.href === "/resume" ? "landing-nav-wide" : ""}`}
             aria-current={current === item.href ? "true" : undefined}
           >
             {item.label}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
+import { SectionNav } from "@/components/section-nav";
 import { Travel } from "@/components/travel";
 import { TopChrome } from "@/components/top-chrome";
 import { profile, projects } from "@/lib/site-data";
@@ -13,6 +14,10 @@ import styles from "./project.module.css";
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+function toId(heading: string) {
+  return heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
 
 export async function generateStaticParams() {
   return projects.map((project) => ({
@@ -48,9 +53,27 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const linked = projects.filter((entry) => entry.sections.length > 0);
   const next = linked[(linked.indexOf(project) + 1) % linked.length];
 
+  const home = project.category === "Project" ? "/work#projects" : "/work#selected-work";
+  const headings = [...project.sections.map((section) => section.question), "Skills"].map((label) => ({
+    id: toId(label),
+    label,
+  }));
+
   return (
-    <main className="content-page">
-      <TopChrome activePath={project.category === "Project" ? "/work#projects" : "/work#selected-work"} />
+    <main className={`content-page ${styles.layout}`}>
+      <TopChrome activePath={home} />
+
+      <aside className={styles.side}>
+        <Link
+          href={home}
+          className={styles.back}
+          aria-label={project.category === "Project" ? "Back to projects" : "Back to work"}
+        >
+          <ArrowLeft className="h-5 w-5" strokeWidth={1.5} />
+        </Link>
+        {/* One question and the skills fit on a screen, so there is nowhere to go. */}
+        {headings.length > 2 ? <SectionNav sections={headings} className={styles.contents} /> : null}
+      </aside>
 
       <article className={styles.page}>
         <header className={styles.header}>
@@ -103,7 +126,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         ) : null}
 
         {project.sections.map((section) => (
-          <section key={section.question} className={styles.section}>
+          <section key={section.question} id={toId(section.question)} className={styles.section}>
             <h2>{section.question}</h2>
             {section.answer ? <p>{section.answer}</p> : null}
             {section.items ? (
@@ -119,7 +142,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </section>
         ))}
 
-        <section className={styles.section}>
+        <section id="skills" className={styles.section}>
           <h2>Skills</h2>
           <p>{project.skills.join(", ")}</p>
         </section>

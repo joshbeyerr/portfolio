@@ -1,4 +1,5 @@
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, FileText, Github, Linkedin, Mail } from "lucide-react";
 
 import { contactChannels } from "@/lib/site-data";
 
@@ -95,6 +96,14 @@ export function ContactChannels() {
           </a>
         </li>
       ))}
+      <li>
+        <Link className="contact-row" href="/resume">
+          <FileText className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          <span className="contact-row-label">Resume</span>
+          <span className="contact-row-value">joshuabeyer.xyz/resume</span>
+          <ArrowUpRight className="contact-row-arrow h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+      </li>
     </ul>
   );
 }

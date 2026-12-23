@@ -553,6 +553,11 @@ html[data-intro="on"] .facts {
     display: inline-flex;
   }
 
+  /* No room for a sixth tab. The contact page links to it instead. */
+  .landing-nav .landing-nav-wide {
+    display: none;
+  }
+
   /* Phones get the tabs and nothing else. */
   .landing-topbar {
     gap: 8px;

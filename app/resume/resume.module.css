@@ -1,0 +1,66 @@
+.page {
+  width: min(100%, 852px);
+  margin-inline: auto;
+  padding: 32px 16px 48px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.header svg {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Paper stays white in both themes. */
+.sheet {
+  display: block;
+  border: 1px solid var(--line-soft);
+  background: #fff;
+}
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.header a:focus-visible,
+.sheet:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .header a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .header a:hover svg {
+    transform: translateY(2px);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 20px 8px 32px;
+  }
+}
