@@ -1,0 +1,164 @@
+[
+  {
+    "id": "kennedy-memorial-album",
+    "title": "A Memorial Album",
+    "artist": "John Fitzgerald Kennedy",
+    "year": "1963",
+    "photo": "/vinyl/kennedy-memorial-album.jpg",
+    "color": "#7d2a2e",
+    "note": "His speeches, recorded live."
+  },
+  {
+    "id": "wilco-the-album",
+    "title": "Wilco (The Album)",
+    "artist": "Wilco",
+    "year": "2009",
+    "photo": "/vinyl/wilco-the-album.jpg",
+    "color": "#e6dfcf"
+  },
+  {
+    "id": "chicago-transit-authority",
+    "title": "Chicago Transit Authority",
+    "artist": "Chicago Transit Authority",
+    "year": "1969",
+    "photo": "/vinyl/chicago-transit-authority.jpg",
+    "color": "#17130f"
+  },
+  {
+    "id": "velvet-underground-and-nico",
+    "title": "The Velvet Underground & Nico",
+    "artist": "The Velvet Underground",
+    "year": "1967",
+    "photo": "/vinyl/velvet-underground-and-nico.jpg",
+    "color": "#ece5d8"
+  },
+  {
+    "id": "something-anything",
+    "title": "Something/Anything?",
+    "artist": "Todd Rundgren",
+    "year": "1972",
+    "photo": "/vinyl/something-anything.jpg",
+    "color": "#4f2c4a"
+  },
+  {
+    "id": "can-i-sing",
+    "title": "Can I Sing?",
+    "artist": "Masayoshi Takanaka",
+    "year": "1983",
+    "photo": "/vinyl/can-i-sing.jpg",
+    "color": "#2b5fa0"
+  },
+  {
+    "id": "that-girl-from-ipanema",
+    "title": "That Girl from Ipanema",
+    "artist": "Astrud Gilberto",
+    "year": "1977",
+    "photo": "/vinyl/that-girl-from-ipanema.jpg",
+    "color": "#12100e"
+  },
+  {
+    "id": "o-gringo",
+    "title": "O Gringo",
+    "artist": "Bernard Lavilliers",
+    "year": "1980",
+    "photo": "/vinyl/o-gringo.jpg",
+    "color": "#5b3022"
+  },
+  {
+    "id": "youre-living-all-over-me",
+    "title": "You're Living All Over Me",
+    "artist": "Dinosaur Jr.",
+    "year": "1987",
+    "photo": "/vinyl/youre-living-all-over-me.jpg",
+    "color": "#15130f"
+  },
+  {
+    "id": "room-on-fire",
+    "title": "Room on Fire",
+    "artist": "The Strokes",
+    "year": "2003",
+    "photo": "/vinyl/room-on-fire.jpg",
+    "color": "#1b1a19"
+  },
+  {
+    "id": "xo",
+    "title": "XO",
+    "artist": "Elliott Smith",
+    "year": "1998",
+    "photo": "/vinyl/xo.jpg",
+    "color": "#2a2927"
+  },
+  {
+    "id": "figure-8",
+    "title": "Figure 8",
+    "artist": "Elliott Smith",
+    "year": "2000",
+    "photo": "/vinyl/figure-8.jpg",
+    "color": "#efe8da"
+  },
+  {
+    "id": "ants-from-up-there",
+    "title": "Ants from Up There",
+    "artist": "Black Country, New Road",
+    "year": "2022",
+    "photo": "/vinyl/ants-from-up-there.jpg",
+    "color": "#a06a3f"
+  },
+  {
+    "id": "romance",
+    "title": "Romance",
+    "artist": "Fontaines D.C.",
+    "year": "2024",
+    "photo": "/vinyl/romance.jpg",
+    "color": "#3e5688"
+  },
+  {
+    "id": "the-new-sound",
+    "title": "The New Sound",
+    "artist": "Geordie Greep",
+    "year": "2024",
+    "photo": "/vinyl/the-new-sound.jpg",
+    "color": "#f2c40f"
+  },
+  {
+    "id": "greg-mendez",
+    "title": "Greg Mendez",
+    "artist": "Greg Mendez",
+    "year": "2023",
+    "photo": "/vinyl/greg-mendez.jpg",
+    "color": "#b8945a"
+  },
+  {
+    "id": "where-weve-been",
+    "title": "Where we've been, Where we go from here",
+    "artist": "Friko",
+    "year": "2024",
+    "photo": "/vinyl/where-weve-been.jpg",
+    "color": "#7c1f22"
+  },
+  {
+    "id": "the-holy-cross-tigers",
+    "title": "The Holy Cross Tigers",
+    "artist": "Twisted Teens",
+    "year": "2026",
+    "photo": "/vinyl/the-holy-cross-tigers.jpg",
+    "color": "#5a2736"
+  },
+  {
+    "id": "baron-von-bullshit-rides-again",
+    "title": "Baron von Bullshit Rides Again",
+    "artist": "Modest Mouse",
+    "year": "2004",
+    "note": "Recorded live in Orlando.",
+    "color": "#27477f",
+    "photo": "/vinyl/baron-von-bullshit-rides-again.jpg"
+  },
+  {
+    "id": "the-beat-goes-on",
+    "title": "The Beat Goes On",
+    "artist": "Golomb",
+    "year": "2025",
+    "color": "#b9c2d4",
+    "photo": "/vinyl/the-beat-goes-on.jpg"
+  }
+]

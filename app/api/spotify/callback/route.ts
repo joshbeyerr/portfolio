@@ -3,9 +3,14 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   exchangeCodeForRefreshToken,
   isSpotifyConfigured,
+  spotifySetupEnabled,
 } from "@/lib/spotify";
 
 export async function GET(request: NextRequest) {
+  if (!spotifySetupEnabled) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   if (!isSpotifyConfigured()) {
     return NextResponse.redirect(new URL("/?spotify=config-error", request.url));
   }

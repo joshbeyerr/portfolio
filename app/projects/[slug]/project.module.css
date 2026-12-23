@@ -1,0 +1,142 @@
+/* A short article: one column, one text size, and small bold headings. */
+.page {
+  width: min(100%, 712px);
+  margin-inline: auto;
+  padding: 32px 16px 48px;
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+}
+
+/* Laid out like the top of a card, so the logo and name keep their sides on the way here. */
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 24px;
+  margin-bottom: 16px;
+}
+
+.header .mark,
+.logo {
+  grid-area: 1 / 2 / 3 / 3;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* The Cohere green is too dark to see on a dark page. */
+:global(html[data-theme="dark"]) .logo[src*="cohere"] {
+  filter: brightness(1.45);
+}
+
+.header h1 {
+  justify-self: start;
+  margin: 0;
+}
+
+.header p {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.page p,
+.page ul {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.figure {
+  margin: 20px 0;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: #000;
+}
+
+.figure img,
+.figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.section {
+  margin-top: 20px;
+}
+
+.section h2 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.section p + p,
+.section ul + p {
+  margin-top: 10px;
+}
+
+.section p + ul {
+  margin-top: 8px;
+}
+
+.section ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.section li::marker {
+  color: var(--muted);
+}
+
+.section strong {
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-top: 28px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.footer svg {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.footer a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .footer a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .footer a:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 20px 12px 32px;
+  }
+}

@@ -1,0 +1,89 @@
+/* Doubled up so it beats the shared card, whichever file loads first. */
+.inBetween.inBetween {
+  min-height: 440px;
+}
+
+/* Clear of the text, and only just off the bottom of the card. */
+.rings {
+  position: absolute;
+  right: 0;
+  bottom: -18px;
+  /* Smaller when the card is narrow, so it never reaches the text. */
+  height: min(100% - 4px, 30.3vw);
+  aspect-ratio: 33 / 28;
+  fill: none;
+  stroke: var(--ink);
+}
+
+.dot {
+  fill: #155dfc;
+  stroke: var(--card);
+  stroke-width: 4;
+}
+
+/* The outline keeps a name readable where it crosses a ring. */
+.rings text {
+  fill: var(--ink);
+  stroke: var(--card);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 16.5px;
+  letter-spacing: -0.01em;
+}
+
+.turning {
+  animation: turn var(--seconds, 70s) linear infinite var(--way, normal) paused;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (hover: hover) {
+  .inBetween:hover .turning {
+    animation-play-state: running;
+  }
+}
+
+/* The card has a row to itself. */
+@media (max-width: 1080px) {
+  .rings {
+    height: calc(100% - 4px);
+  }
+}
+
+@media (max-width: 720px) {
+  .inBetween.inBetween {
+    min-height: 0;
+  }
+
+  .rings {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    align-self: center;
+    flex: none;
+    height: 330px;
+    /* The rings sit left of the middle of the drawing, so this centres them. */
+    margin: -24px 0 -20px;
+    translate: 26px 0;
+  }
+
+  .rings text {
+    font-size: 21px;
+  }
+
+  /* There's no room to the right of the rings, and nothing turns on a phone. */
+  .rings > [data-right] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turning {
+    animation: none;
+  }
+}

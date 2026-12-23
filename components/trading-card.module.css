@@ -1,0 +1,134 @@
+/* --up, --down and --card are read by the chart too, so keep them as six-digit hex colours. */
+.trading {
+  --up: #14a44d;
+  --down: #e5443a;
+  --dot: rgba(0, 0, 0, 0.2);
+}
+
+:global(html[data-theme="dark"]) .trading {
+  --up: #3ddc6b;
+  --down: #ff5a52;
+  --dot: rgba(255, 255, 255, 0.2);
+}
+
+/* Runs off both sides of the card, over a field of dots. Sits above the link that covers the card. */
+.chart {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 28px -28px 24px;
+  background: radial-gradient(circle, var(--dot) 0.8px, transparent 1.2px) 50% 0 / 28px 28px;
+  cursor: crosshair;
+}
+
+.chart canvas {
+  /* A basis in pixels, or the canvas would grow with its own drawing. */
+  flex: 1 1 0px;
+  width: 100%;
+  min-height: 230px;
+}
+
+.quote {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding-inline: 28px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote strong {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.quote [data-up],
+.profit[data-up] {
+  color: var(--up);
+}
+
+.quote [data-up="false"],
+.profit[data-up="false"] {
+  color: var(--down);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.orders {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.orders button {
+  min-width: 84px;
+  height: 44px;
+  padding-inline: 18px;
+  border: 1px solid var(--ink);
+  font-size: 15px;
+}
+
+.orders button:first-child {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.orders button:active {
+  transform: scale(0.96);
+}
+
+.orders button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.orders button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .orders button:first-child:hover:enabled {
+    border-color: var(--up);
+    background: var(--up);
+  }
+
+  .orders button:last-child:hover:enabled {
+    border-color: var(--down);
+    background: var(--down);
+    color: var(--card);
+  }
+}
+
+@media (max-width: 720px) {
+  .chart {
+    margin: 20px -20px 18px;
+  }
+
+  .quote {
+    padding-inline: 20px;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .orders {
+    width: 100%;
+  }
+
+  .orders button {
+    flex: 1;
+  }
+}

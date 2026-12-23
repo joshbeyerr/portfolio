@@ -1,0 +1,324 @@
+/* Everything here sits above the link that covers the card only if it can be used. */
+.drop {
+  --mint: #37de8f;
+}
+
+.shop {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+/* One hairline between every size, and one around them all. */
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  background: color-mix(in srgb, var(--ink) 24%, var(--card));
+}
+
+.sizes span {
+  display: grid;
+  height: 52px;
+  place-items: center;
+  background: var(--card);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Both lines share one place, and only one of them shows. */
+.status {
+  display: grid;
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.status span {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.status span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.status span:last-child {
+  color: var(--ink);
+  opacity: 0;
+}
+
+.status span:last-child::before {
+  background: var(--mint);
+}
+
+.times {
+  display: grid;
+  gap: 16px;
+  margin: auto 0 0;
+  padding-top: 24px;
+  font-size: 13px;
+}
+
+.times div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.times dt {
+  color: var(--muted);
+}
+
+.times dd {
+  margin: 0;
+}
+
+.times div::after {
+  content: "";
+  flex-basis: 100%;
+  height: 34px;
+  margin-top: 6px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  transform-origin: left;
+}
+
+.times [data-now] {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.times [data-now]::after {
+  flex: none;
+  order: -1;
+  width: 14px;
+  height: 34px;
+  margin: 0;
+  background: #1f8f6a;
+}
+
+.times [data-now] dt,
+.times [data-now] dd {
+  line-height: 34px;
+}
+
+/* Along the bottom of the card, from one edge to the other. */
+.street {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: auto -28px 0;
+  padding: 20px 28px 0;
+  border-bottom: 1.5px solid var(--ink);
+  container-type: inline-size;
+}
+
+.street svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.house {
+  width: 112px;
+}
+
+.street .door {
+  fill: #6b4df5;
+}
+
+.street .window {
+  transition: fill 300ms ease;
+}
+
+.street .truck {
+  position: absolute;
+  bottom: -1px;
+  left: 158px;
+  width: 168px;
+  transition: transform 1700ms cubic-bezier(.45, 0, .2, 1);
+}
+
+.truck .load path {
+  stroke: #15130f;
+}
+
+/* The lamp stands out against the card, not the truck. */
+.truck .load path:first-child {
+  stroke: var(--ink);
+}
+
+.truck .paint {
+  fill: #6b4df5;
+}
+
+.truck .glass {
+  fill: #d9e6f5;
+}
+
+.truck .wheel circle {
+  fill: #1d1d1f;
+}
+
+.truck .wheel path {
+  stroke: #fff;
+  transition: transform 1700ms cubic-bezier(.45, 0, .2, 1);
+}
+
+@media (hover: hover) {
+  .move:hover .street .truck {
+    transform: translateX(calc(100cqw - 428px));
+  }
+
+  .move:hover .wheel path {
+    transform: rotate(2.5turn);
+  }
+
+  /* Somebody's home. */
+  .move:hover .window {
+    fill: #f2c14e;
+    transition-delay: 1500ms;
+  }
+
+  /* Same speed for both. The short one is done straight away. */
+  .race:hover .times div::after {
+    animation: fill 2600ms linear;
+  }
+
+  .race:hover .times [data-now]::after {
+    animation-duration: 90ms;
+  }
+
+  .flip:hover .logo img {
+    transform: perspective(500px) rotateY(1turn);
+    transition: transform 900ms cubic-bezier(.3, .7, .2, 1);
+  }
+
+  .drop:is(:hover, :focus-within) .sizes span {
+    background: var(--mint);
+    color: #0d1018;
+    transition: background-color 60ms linear, color 60ms linear;
+    transition-delay: calc(var(--turn) * 50ms + var(--wait, 0ms));
+  }
+
+  .drop:is(:hover, :focus-within) .status span {
+    opacity: 0;
+    transition: opacity 0ms calc(500ms + var(--wait, 0ms));
+  }
+
+  .drop:is(:hover, :focus-within) .status span:last-child {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .drop {
+    --wait: 600ms;
+  }
+
+  .drop [data-seen="true"] .sizes span {
+    background: var(--mint);
+    color: #0d1018;
+    transition: background-color 60ms linear, color 60ms linear;
+    transition-delay: calc(var(--turn) * 50ms + var(--wait, 0ms));
+  }
+
+  .drop [data-seen="true"] .status span {
+    opacity: 0;
+    transition: opacity 0ms calc(500ms + var(--wait, 0ms));
+  }
+
+  .drop [data-seen="true"] .status span:last-child {
+    opacity: 1;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.logo {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-top: 16px;
+}
+
+.logo img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
+/* The Cohere green is too dark to see on a dark card. */
+:global(html[data-theme="dark"]) .logo img[src*="cohere"] {
+  filter: brightness(1.45);
+}
+
+@media (max-width: 720px) {
+  .street {
+    margin-inline: -20px;
+    padding-inline: 14px;
+  }
+}
+
+/* No room to drive, so it waits halfway. */
+@container (max-width: 540px) {
+  .house {
+    width: 72px;
+  }
+
+  .move .street .truck.truck {
+    left: 50%;
+    width: 128px;
+    margin-left: -64px;
+    transform: none;
+  }
+
+  .move .street .wheel.wheel path {
+    transform: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .house {
+    width: 58px;
+  }
+
+  .move .street .truck.truck {
+    width: 112px;
+    margin-left: -56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop .shop .sizes span,
+  .drop .shop .status span {
+    transition: none;
+  }
+
+  .street .truck,
+  .wheel path,
+  .flip:hover .logo img {
+    transition: none;
+  }
+
+  .race:hover .times div::after {
+    animation: none;
+  }
+}

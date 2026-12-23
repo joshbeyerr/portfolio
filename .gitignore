@@ -55,3 +55,6 @@ next-env.d.ts
 # local files
 tmp/
 temp/
+
+# original photos, only the clipped versions ship
+/vinyl-photos/

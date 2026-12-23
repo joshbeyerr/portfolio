@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
 import "@fontsource/inter/index.css";
-import { CursorProvider } from "@/components/cursor-system";
-import { SiteAudioProvider } from "@/components/site-audio";
+import "@fontsource/inter/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,11 +33,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      /* Next turns smooth scrolling off while it changes pages. */
+      data-scroll-behavior="smooth" lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=t||(matchMedia("(max-width: 720px) and (prefers-color-scheme: dark)").matches?"dark":"light")}catch{}',
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">
-        <SiteAudioProvider>
-          <CursorProvider>{children}</CursorProvider>
-        </SiteAudioProvider>
+        {children}
       </body>
     </html>
   );

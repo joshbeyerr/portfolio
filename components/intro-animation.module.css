@@ -158,34 +158,34 @@
 /*  Intro card wrappers (grid placement)                               */
 /* ------------------------------------------------------------------ */
 
+/* On the right, Right Now leads and the weather is a shorter strip below it. */
+.heroGrid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(460px, 37vw, 552px);
+  grid-template-rows: minmax(272px, 1.2fr) minmax(224px, 1fr);
+  /* As tall as the TD and Lapis cards, unless the window is too short for that. */
+  min-height: min(596px, 100lvh - 184px);
+  gap: 28px;
+}
+
 .introAboutWrap {
-  grid-column: 1 / span 6;
-  grid-row: 1 / span 8;
+  grid-column: 1;
+  grid-row: 1 / span 2;
   position: relative;
 }
 
 .introTimeWrap {
-  grid-column: 7 / span 6;
-  grid-row: 1 / span 5;
-  position: relative;
-}
-
-.introContactWrap {
-  grid-column: 7 / span 3;
-  grid-row: 6 / span 3;
   position: relative;
 }
 
 .introWeatherWrap {
-  grid-column: 10 / span 3;
-  grid-row: 6 / span 3;
   position: relative;
 }
 
 /* Cards inside wrappers should fill them */
 .introAboutWrap > *,
 .introTimeWrap > *,
-.introContactWrap > *,
 .introWeatherWrap > * {
   height: 100%;
 }
@@ -194,12 +194,6 @@
 .scrollRevealWrap > *,
 .scrollRevealWrap > * > a {
   height: 100%;
-}
-
-/* Scroll-reveal wrapper for PhotoAlbumCard (grid placement lifted from child) */
-.scrollPhotoAlbumWrap {
-  grid-column: 7 / span 3;
-  grid-row: 4 / span 3;
 }
 
 /* Performance hint during animation */
@@ -212,16 +206,14 @@
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1080px) {
-  .introAboutWrap,
-  .introTimeWrap,
-  .introContactWrap,
-  .introWeatherWrap {
-    grid-column: span 8;
-    grid-row: auto;
+  .heroGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    min-height: 0;
   }
 
-  .scrollPhotoAlbumWrap {
-    grid-column: span 4;
+  .introAboutWrap {
+    grid-column: 1 / -1;
     grid-row: auto;
   }
 }
@@ -231,26 +223,31 @@
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 720px) {
-  .introAboutWrap,
-  .introTimeWrap,
-  .introContactWrap,
-  .introWeatherWrap,
-  .scrollPhotoAlbumWrap {
-    grid-column: 1 / -1;
-    grid-row: auto;
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 20px;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/*  Reduced motion                                                     */
+/*  No intro or scroll reveals on phones, touch, or reduced motion.    */
+/*  Keep in sync with SKIP_INTRO_QUERY in intro-animation.tsx.         */
+/*  !important beats the inline styles the server renders.             */
 /* ------------------------------------------------------------------ */
 
-@media (prefers-reduced-motion: reduce) {
-  .retroOverlay {
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 720px) {
+  .retroOverlay,
+  .cursor {
     display: none;
   }
 
-  .cursor {
-    display: none;
+  .introAboutWrap,
+  .introTimeWrap,
+  .introWeatherWrap,
+  .scrollRevealWrap {
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

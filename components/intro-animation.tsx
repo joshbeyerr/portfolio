@@ -66,14 +66,9 @@ const AUTO_TIMINGS: Partial<
   "cascade-reveal": { next: "complete", delay: 1400 },
 };
 
-/* On touch devices we skip the cursor phases */
-const MOBILE_AUTO_TIMINGS: Partial<
-  Record<IntroPhase, { next: IntroPhase; delay: number }>
-> = {
-  idle: { next: "about-reveal", delay: 700 },
-  "about-reveal": { next: "waiting-cascade", delay: 800 },
-  "cascade-reveal": { next: "complete", delay: 1400 },
-};
+/* Phones and touch devices skip the intro; matching CSS in the module hides it before JS runs. */
+const SKIP_INTRO_QUERY =
+  "(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 720px)";
 
 /* ------------------------------------------------------------------ */
 /*  Retro Mac cursor (SVG arrow)                                       */
@@ -168,7 +163,6 @@ function IntroCursor({
 
 export function IntroAnimationProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<IntroPhase>("complete");
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const aboutRefState = useRef<HTMLDivElement | null>(null);
 
   const registerAboutRef = useCallback(
@@ -189,17 +183,12 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
   /* Client-side initialization */
   useEffect(() => {
     const alreadyPlayed = sessionStorage.getItem(INTRO_STORAGE_KEY) === "1";
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const skipIntro = window.matchMedia(SKIP_INTRO_QUERY).matches;
 
-    if (alreadyPlayed || reducedMotion) {
+    if (alreadyPlayed || skipIntro) {
       setPhase("complete");
       return;
     }
-
-    const isTouch = !window.matchMedia("(pointer: fine)").matches;
-    setIsTouchDevice(isTouch);
 
     const initTimer = window.setTimeout(() => {
       setPhase("idle");
@@ -215,13 +204,12 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const timings = isTouchDevice ? MOBILE_AUTO_TIMINGS : AUTO_TIMINGS;
-    const step = timings[phase];
+    const step = AUTO_TIMINGS[phase];
     if (!step) return; // waiting-cascade has no entry → no auto-advance
 
     const timer = window.setTimeout(() => setPhase(step.next), step.delay);
     return () => window.clearTimeout(timer);
-  }, [phase, isTouchDevice]);
+  }, [phase]);
 
   /* Scroll listener: if user scrolls while waiting, trigger cascade */
   useEffect(() => {
@@ -252,7 +240,7 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
   return (
     <IntroContext.Provider value={contextValue}>
       {children}
-      {!isTouchDevice && phase !== "complete" && (
+      {phase !== "complete" && (
         <IntroCursor
           phase={phase}
           aboutRef={aboutRefState as RefObject<HTMLDivElement | null>}

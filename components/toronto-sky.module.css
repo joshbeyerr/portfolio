@@ -1,0 +1,349 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--top), var(--low) 76%);
+  animation: sky-in 700ms ease both;
+}
+
+.body {
+  position: absolute;
+  left: var(--body-left);
+  width: 38px;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.sun {
+  top: var(--sun-top);
+  background: #ffc93f;
+}
+
+.moon {
+  top: var(--moon-top);
+  background: #fff3cf;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.far {
+  fill: var(--far);
+}
+
+.near {
+  fill: var(--near);
+}
+
+.lights {
+  fill: #ffd57d;
+  opacity: var(--lights);
+}
+
+.twinkle {
+  animation: twinkle 5s steps(1) infinite;
+}
+
+.twinkle:nth-child(odd) {
+  animation-delay: -2.2s;
+}
+
+.towerLight {
+  fill: #ff5a4f;
+}
+
+.bank {
+  fill: color-mix(in srgb, var(--grass), var(--near) 26%);
+}
+
+.trees {
+  fill: color-mix(in srgb, var(--grass), #10243c 48%);
+}
+
+.lawn {
+  fill: var(--grass);
+}
+
+.sand {
+  fill: color-mix(in srgb, #e3b27c, var(--grass) 30%);
+}
+
+.bases {
+  fill: #fff;
+}
+
+/* The street sits above the slider, but only the two places take the pointer. */
+.front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: sky-in 700ms ease both;
+}
+
+.awning {
+  fill: color-mix(in srgb, var(--near), #000 22%);
+}
+
+.pavement {
+  fill: color-mix(in srgb, var(--near), #000 38%);
+}
+
+.spot {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+
+.brick {
+  fill: var(--brick);
+}
+
+.door {
+  fill: color-mix(in srgb, var(--brick), #000 45%);
+}
+
+.glow {
+  fill: #ffd57d;
+}
+
+.yummy {
+  --sign: #e23b3b;
+}
+
+.future {
+  --sign: #1f7a5c;
+}
+
+.plaster {
+  fill: color-mix(in srgb, #e9c48a, var(--near) 34%);
+}
+
+.plasterDark {
+  fill: color-mix(in srgb, #6b4a34, var(--near) 40%);
+}
+
+.awningStripe {
+  fill: color-mix(in srgb, var(--sign), #000 25%);
+}
+
+.umbrella {
+  fill: #f0a63a;
+}
+
+.sign {
+  fill: var(--sign);
+  transition: fill 160ms ease;
+}
+
+.spot text {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: fill 160ms ease;
+}
+
+.spot.future text {
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+}
+
+.steam {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+  animation: steam 3.2s ease-in-out infinite;
+}
+
+.steam + .steam {
+  animation-delay: -1.6s;
+}
+
+/* The sign flips on, like the logos in the graph. */
+.spot:hover .sign,
+.spot:focus-visible .sign {
+  fill: #fff;
+}
+
+.spot:hover text,
+.spot:focus-visible text {
+  fill: var(--sign);
+}
+
+/* Clouds as two offset bands, drifting very slowly. */
+.clouds span {
+  position: absolute;
+  top: 40%;
+  left: 10%;
+  width: 92px;
+  height: 9px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: 0.42;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.clouds span::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 26%;
+  width: 88%;
+  height: 9px;
+  border-radius: 999px;
+  background: inherit;
+}
+
+.clouds span:nth-child(2) {
+  top: 44%;
+  left: 62%;
+  width: 118px;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+.clouds span:nth-child(3) {
+  top: 30%;
+  left: 34%;
+  width: 78px;
+}
+
+.rain i,
+.snow i {
+  position: absolute;
+  top: -12px;
+  width: 1.5px;
+  height: 11px;
+  background: #fff;
+  opacity: 0.55;
+  animation: fall 1.1s linear infinite;
+}
+
+.snow i {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  opacity: 0.9;
+  animation-duration: 6s;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.header[data-tone="ink"] {
+  color: #101010;
+}
+
+.header[data-tone="white"] {
+  color: #fff;
+}
+
+.header p {
+  margin: 0;
+}
+
+.header > div {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+}
+
+.place {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.temperature {
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.caption {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.scrubber {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes steam {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  50% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  83%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(34px);
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(380px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky,
+  .front,
+  .steam,
+  .twinkle,
+  .clouds span {
+    animation: none;
+  }
+
+  .rain i,
+  .snow i {
+    animation-play-state: paused;
+  }
+}

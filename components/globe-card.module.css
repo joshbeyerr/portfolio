@@ -1,0 +1,57 @@
+/* Doubled up so it beats the shared card, whichever file loads first. */
+:global(html[data-theme="dark"]) .globe.globe {
+  --card: #080b14;
+}
+
+/* Fills the card from edge to edge under the heading. */
+.canvas {
+  position: relative;
+  z-index: 2;
+  /* A basis in pixels, or the canvas would grow with its own drawing. */
+  flex: 1 1 0px;
+  width: calc(100% + 56px);
+  min-height: 380px;
+  margin: 18px -28px -28px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+/* Always over the globe, so always white. */
+.count {
+  position: absolute;
+  inset: auto 0 20px;
+  z-index: 2;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: #c3d0f2;
+  pointer-events: none;
+}
+
+.count strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .globe.globe {
+    min-height: 0;
+  }
+
+  .canvas {
+    flex: none;
+    width: calc(100% + 40px);
+    height: 78vw;
+    min-height: 0;
+    margin: 14px -20px -22px;
+  }
+}

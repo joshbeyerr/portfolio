@@ -27,7 +27,7 @@ export function SiteShell({
       <section className="content-shell">
         <div className="content-hero">
           {eyebrow ? <p className="content-eyebrow">{eyebrow}</p> : null}
-          <h1 className="content-title">{title}</h1>
+          <h1 className="content-title page-title">{title}</h1>
           {intro ? <p className="content-intro">{intro}</p> : null}
           {showContactLink ? (
             <Link href="/contact" className="content-link">

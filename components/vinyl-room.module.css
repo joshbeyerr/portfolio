@@ -1,0 +1,391 @@
+/* A shade quieter than the other pages, so the covers carry it. */
+:global(html:not([data-theme="dark"]) body):has(.page) {
+  --bg: #d6d2ca;
+  --muted: #57534c;
+}
+
+.page {
+  isolation: isolate;
+}
+
+/* The page stays put while a record is out. */
+:global(html):has(.viewer[data-open="true"]) {
+  overflow: hidden;
+}
+
+/* The rest of the window, under the top bar. */
+.room {
+  display: grid;
+  width: min(100%, 1520px);
+  min-height: calc(100svh - 82px);
+  margin-inline: auto;
+  padding: 24px 14px 8px;
+}
+
+/* Seven by three: the title, then twenty records. Never taller than the window. */
+.wall {
+  --gap: 18px;
+  --ledge: 15px;
+  --row-gap: 46px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--row-gap) var(--gap);
+  width: min(100% - 24px, (100svh - 150px - 2 * var(--row-gap)) * 7 / 3 + 6 * var(--gap));
+  place-self: center;
+}
+
+/* A long shelf for each row to stand on. The wood is a photo of the real one. */
+.ledge {
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  right: -12px;
+  left: -12px;
+  grid-column: 1 / -1;
+  height: var(--ledge);
+  background: linear-gradient(rgba(38, 24, 16, 0.42) 0 0), url("/vinyl/wood.webp") 0 0 / 1100px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 190, 0.4),
+    0 12px 14px -8px rgba(20, 14, 8, 0.5);
+}
+
+.ledge:nth-of-type(n + 4) {
+  display: none;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+
+.title h1 {
+  margin-top: -0.12em;
+}
+
+.title p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.title b {
+  display: block;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.record {
+  aspect-ratio: 1;
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.record img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 0 2px 5px rgba(20, 14, 8, 0.4);
+}
+
+/* Still drawn, only unseen, so it is there the moment it is back. */
+.record[data-away="true"] {
+  pointer-events: none;
+}
+
+.record[data-away="true"] img {
+  opacity: 0;
+}
+
+/* The covers land from the title outwards, each drifting the last bit of the way. */
+.record {
+  --x: var(--x7);
+  --y: var(--y7);
+}
+
+.wall[data-wall="empty"] img {
+  opacity: 0;
+  /* In case the script never arrives. */
+  animation: appear 400ms 5s forwards;
+}
+
+.wall[data-wall="landing"] img {
+  animation: land 680ms cubic-bezier(.2, .9, .25, 1) backwards;
+  animation-delay: calc((var(--x) + var(--y)) * 58ms);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * -7%), calc(var(--y) * -7% - 10%)) scale(1.22);
+    box-shadow: 0 50px 60px -10px rgba(20, 14, 8, 0.4);
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+.record:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .record:not([data-away="true"]):hover {
+    transform: translateY(-6px);
+  }
+}
+
+/* ── In hand ── */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  color: #f6f1e8;
+  pointer-events: none;
+}
+
+/* The lights going down. On its own layer, so only its opacity changes. */
+.viewer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(14, 10, 7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+  will-change: opacity;
+}
+
+.viewer[data-open="true"] {
+  pointer-events: auto;
+}
+
+.viewer[data-open="true"]::before {
+  opacity: 0.86;
+  transition-duration: 450ms;
+}
+
+.held {
+  position: absolute;
+  perspective-origin: 0 50%;
+  will-change: transform;
+}
+
+.turn {
+  position: absolute;
+  inset: 0;
+}
+
+.cover,
+.discTrack {
+  position: absolute;
+  inset: 0;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Sits just behind the cover, inside the sleeve. */
+.discTrack {
+  z-index: -1;
+}
+
+.disc {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0c0a08 0 1.6%, var(--label) 1.9% 16.5%, #0b0b0b 17% 19%, transparent 19.4%),
+    conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.16) 13%, transparent 19% 52%, rgba(255, 255, 255, 0.13) 62%, transparent 70%),
+    repeating-radial-gradient(circle, #131313 0 1.5px, #1d1d1d 2px 3px);
+}
+
+.details {
+  position: absolute;
+  top: 50%;
+  left: var(--beside);
+  width: 260px;
+  translate: 0 -50%;
+}
+
+.details h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.details p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.details .note {
+  color: rgba(246, 241, 232, 0.72);
+}
+
+.controls {
+  animation: appear 300ms ease;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+@media (hover: hover) {
+  .controls button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The speakers stand under the shelf when there's no room beside it. */
+/* The title above, then five by four. */
+@media (max-width: 1080px) and (max-aspect-ratio: 1) {
+  .wall {
+    grid-template-rows: repeat(5, auto);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: calc(100% - 24px);
+    align-self: start;
+  }
+
+  .record {
+    --x: var(--x5);
+    --y: var(--y5);
+  }
+
+  .title {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 14px;
+    aspect-ratio: auto;
+  }
+
+  .title b {
+    display: inline;
+  }
+
+  .title {
+    margin-bottom: -22px;
+  }
+
+  .wall .ledge {
+    display: block;
+  }
+
+  .wall .ledge:first-of-type,
+  .wall .ledge:nth-of-type(n + 6) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .title p {
+    font-size: 14px;
+  }
+
+  .room {
+    min-height: 0;
+    padding: 14px 8px 0;
+  }
+
+  /* Three by seven, and it scrolls. */
+  .wall.wall {
+    --gap: 10px;
+    --ledge: 10px;
+    --row-gap: 28px;
+    grid-template-rows: repeat(7, auto);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: calc(100% - 12px);
+    margin-bottom: 24px;
+  }
+
+  .wall.wall .ledge {
+    right: -8px;
+    left: -8px;
+    display: block;
+  }
+
+  .wall .record {
+    --x: var(--x3);
+    --y: var(--y3);
+  }
+
+  .wall .title {
+    grid-column: auto;
+    margin-bottom: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    aspect-ratio: 1;
+  }
+
+  .details {
+    top: var(--below);
+    left: 24px;
+    width: calc(100% - 48px);
+    translate: none;
+    text-align: center;
+  }
+
+  .details h2 {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record {
+    transition: none;
+  }
+
+  .wall[data-wall] img {
+    animation: none;
+  }
+
+  .wall[data-wall="empty"] img {
+    opacity: 1;
+  }
+}

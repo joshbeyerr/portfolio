@@ -2,28 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Check,
-  Cloud,
-  CloudFog,
-  CloudMoon,
-  CloudRain,
-  CloudSnow,
-  CloudSun,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  MoonStar,
-  SunMedium,
-  Zap,
-} from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown } from "lucide-react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { contactChannels, projects } from "@/lib/site-data";
+import { ContactGlyph, contactLinkProps } from "@/components/contact-channels";
+import { brandColors, contactChannels, projects } from "@/lib/site-data";
 import {
   useIntroPhase,
   StaticNoise,
@@ -31,10 +16,17 @@ import {
   INTRO_EASE,
 } from "./intro-animation";
 import introStyles from "./intro-animation.module.css";
-import type {
-  WeatherConditionKey,
-  WorkWeatherSnapshot,
-} from "@/lib/weather";
+import { InBetweenCard } from "./in-between-card";
+import { CidelCard, DeloeCard, LogoCard, SneakerCard } from "./small-cards";
+import { CommitGraph } from "./commit-graph";
+import { GlobeCard } from "./globe-card";
+import { ResydCard } from "./resyd-card";
+import { TradingCard } from "./trading-card";
+import type { GithubActivity } from "@/lib/github";
+import { useCardWeight } from "@/lib/use-card-weight";
+import { useTwoScreens } from "@/lib/use-two-screens";
+import { TorontoSky } from "./toronto-sky";
+import type { WorkWeatherSnapshot } from "@/lib/weather";
 import styles from "./work-mosaic.module.css";
 
 function getProject(slug: string) {
@@ -56,102 +48,83 @@ const kicProject = getProject("kic-product-acquisition");
 const resydProject = getProject("get-resyd");
 const inBetweenProject = getProject("in-between-spaces");
 const westernuProject = getProject("westernu-ai");
-const fallbackAlbumImages = ["/carousel/image.png"];
-
-const aboutBullets = [
-  "Built across financial systems, internal tools, and AI-driven products",
-  "Studying Computer Science and Finance at Western University",
-  "Enjoy work that lets me keep learning, follow interesting ideas, and turn them into something concrete, useful, and lasting",
-];
-const DEGREE = "\u00B0";
-
-type WorkStat = {
-  label: string;
-  value: string;
-};
-
-type FeatureWorkCardProps = {
-  project: ReturnType<typeof getProject>;
-  className: string;
-  description: string;
-  stats: WorkStat[];
-  ctaLabel?: string;
-};
+const fallbackAlbumImages = ["/album/IMG_1905.JPEG"];
 
 type AlbumImagePayload = {
   images: string[];
 };
 
-function getContactIcon(label: string) {
-  switch (label) {
-    case "Email":
-      return <Mail className="h-4 w-4" strokeWidth={1.8} />;
-    case "LinkedIn":
-      return <Linkedin className="h-4 w-4" strokeWidth={1.8} />;
-    case "GitHub":
-      return <Github className="h-4 w-4" strokeWidth={1.8} />;
-    case "X":
-      return <span className={styles.contactGlyph}>X</span>;
-    default:
-      return <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />;
-  }
+/** Current minute, or null during server render so cached HTML never disagrees with the client. */
+function useCurrentMinute() {
+  const minute = useSyncExternalStore(
+    subscribeToClock,
+    () => Math.floor(Date.now() / 60000),
+    () => null,
+  );
+
+  return useMemo(
+    () => (minute === null ? null : new Date(minute * 60000)),
+    [minute],
+  );
 }
 
+function subscribeToClock(onTick: () => void) {
+  const intervalId = window.setInterval(onTick, 5000);
+  return () => window.clearInterval(intervalId);
+}
+
+function formatToronto(now: Date | null, options: Intl.DateTimeFormatOptions) {
+  return now
+    ? new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Toronto",
+        ...options,
+      }).format(now)
+    : "\u00A0";
+}
+
+const DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+};
+
 function TorontoTimeCard() {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setNow(new Date());
-    }, 15000);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, []);
-
-  const timeLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Toronto",
-        hour: "numeric",
-        minute: "2-digit",
-      }).format(now),
-    [now],
-  );
-
-  const dateLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Toronto",
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }).format(now),
-    [now],
-  );
+  const now = useCurrentMinute();
+  const timeLabel = formatToronto(now, { hour: "numeric", minute: "2-digit" });
+  const dateLabel = formatToronto(now, DATE_FORMAT);
 
   return (
     <article className={`${styles.card} ${styles.timeCard}`}>
-      <div className={`${styles.compactHeader} ${styles.timeHeader}`}>
+      <div className={styles.compactHeader}>
         <p className={styles.eyebrow}>Right now</p>
-        <div className={styles.timeBlock}>
-          <p className={styles.timeValue}>{timeLabel}</p>
-          <p className={styles.timeDate}>{dateLabel}</p>
-        </div>
+        <p className={styles.timeDate}>
+          {dateLabel}, {timeLabel}
+        </p>
       </div>
       <div className={styles.timeNotes}>
         <p>
-          Building trader-facing risk platform software at TD Securities.
+          Building trading floor applications at{" "}
+          <Link
+            href="/projects/td-securities"
+            className={styles.highlight}
+            style={{ "--highlight": brandColors.td } as CSSProperties}
+          >
+            TD Securities
+          </Link>
         </p>
         <p>
-          Working on Lapis and other product ideas outside of work.
-        </p>
-        <p>
-          Spending a lot of time thinking about product, interfaces, and how to
-          make useful things feel simple.
+          Founding engineer at{" "}
+          <Link
+            href="/projects/lapis"
+            className={styles.highlight}
+            style={{ "--highlight": brandColors.lapis } as CSSProperties}
+          >
+            Lapis
+          </Link>
+          , AI for deep-tech R&amp;D
         </p>
       </div>
+      <ContactStrip />
     </article>
   );
 }
@@ -210,29 +183,23 @@ function PhotoAlbumCard() {
     };
   }, [images]);
 
-  const activeImage = images[activeIndex] ?? fallbackAlbumImages[0];
-
   return (
     <article
-      className={`${styles.card} ${styles.photoAlbumCard} ${styles.photoAlbumPanel}`}
-      style={
-        {
-          "--album-image": `url("${activeImage}")`,
-        } as CSSProperties
-      }
+      className={`${styles.card} ${styles.photoAlbumPanel}`}
     >
       <div className={styles.photoAlbumBackdrop} aria-hidden="true">
-        <div className={styles.photoAlbumImage} />
-        <div className={styles.photoAlbumShade} />
+        {images.map((image, index) => (
+          <Image
+            key={image}
+            src={image}
+            alt=""
+            fill
+            sizes="(max-width: 720px) 100vw, 58vw"
+            className={`${styles.photoAlbumImage} ${index === activeIndex ? styles.photoAlbumImageActive : ""}`}
+          />
+        ))}
       </div>
       <div className={styles.photoAlbumCopy}>
-        <span className={styles.photoAlbumLabel}>My Photos</span>
-        <div className={styles.photoAlbumMeta}>
-          <p className={styles.eyebrow}>Personal</p>
-          <span className={styles.microBadge}>
-            {images.length > 1 ? `${activeIndex + 1}/${images.length}` : "Album"}
-          </span>
-        </div>
         {images.length > 1 ? (
           <div className={styles.photoAlbumControls} aria-label="Photo album selection">
             {images.map((image, index) => (
@@ -252,121 +219,33 @@ function PhotoAlbumCard() {
   );
 }
 
-function ContactCard() {
-  const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!copiedLabel) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setCopiedLabel(null);
-    }, 1400);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [copiedLabel]);
-
-  const handleCopy = async (label: string, value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedLabel(label);
-    } catch {
-      setCopiedLabel(null);
-    }
-  };
-
+/** App tiles, matching the logo tiles on the graph. Pointing at one names it at the end of the row. */
+function ContactStrip() {
   return (
-    <article className={`${styles.card} ${styles.contactCard}`}>
-      <div className={styles.compactHeader}>
-        <p className={styles.eyebrow}>Contact</p>
-        <span className={`${styles.microBadge} ${copiedLabel ? styles.microBadgeCopied : ""}`}>
-          <span className={styles.microBadgeInner}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={copiedLabel ? "copied" : "copy"}
-                className={styles.microBadgeText}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{
-                  duration: 0.18,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                {copiedLabel ? "Copied" : "Copy"}
-              </motion.span>
-            </AnimatePresence>
+    <nav className={styles.contactStrip} aria-label="Contact">
+      {contactChannels.map((channel) => (
+        <a
+          key={channel.label}
+          data-app={channel.label}
+          aria-label={channel.label}
+          {...contactLinkProps(channel.href)}
+        >
+          <span className={styles.contactTile}>
+            <ContactGlyph label={channel.label} />
           </span>
-        </span>
-      </div>
-      <p className={styles.contactIntro}>
-        Four quick ways to reach me. Click any icon to copy the link.
-      </p>
-      <div className={styles.contactActions}>
-        {contactChannels.map((channel) => {
-          const copied = copiedLabel === channel.label;
-
-          return (
-            <button
-              key={channel.label}
-              type="button"
-              className={`${styles.contactButton} ${copied ? styles.contactButtonCopied : ""}`}
-              onClick={() =>
-                void handleCopy(
-                  channel.label,
-                  channel.copyValue ?? channel.href,
-                )
-              }
-              aria-label={`Copy ${channel.label}`}
-              title={`Copy ${channel.label}`}
-            >
-              <span className={styles.contactIconWrap}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={copied ? `${channel.label}-copied` : `${channel.label}-idle`}
-                    className={styles.contactIconFace}
-                    initial={{ opacity: 0, scale: 0.86 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.86 }}
-                    transition={{
-                      duration: 0.16,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    {copied ? (
-                      <Check className="h-4 w-4" strokeWidth={2} />
-                    ) : (
-                      getContactIcon(channel.label)
-                    )}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className={styles.srOnly}>{channel.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </article>
+          <span className={styles.contactName} aria-hidden="true">
+            {channel.label}
+          </span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
 function WeatherCard() {
   const [weather, setWeather] = useState<WorkWeatherSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setNow(new Date());
-    }, 60000);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, []);
+  const now = useCurrentMinute();
 
   useEffect(() => {
     let cancelled = false;
@@ -409,274 +288,97 @@ function WeatherCard() {
     };
   }, []);
 
-  const fallbackWeather = useMemo(() => {
-    const hour = Number(
-      new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Toronto",
-        hour: "numeric",
-        hour12: false,
-      }).format(now),
-    );
-    const isDay = hour >= 7 && hour < 19;
-
-    return {
-      location: "Toronto",
-      temperatureC: null,
-      condition: isDay ? "Toronto daylight" : "After-hours glow",
-      conditionKey: isDay ? "partly-cloudy" : "clear",
-      isDay,
-      highC: null,
-      lowC: null,
-      fetchedAt: now.toISOString(),
-    } satisfies WorkWeatherSnapshot;
-  }, [now]);
-
-  const displayWeather = weather ?? fallbackWeather;
-  const weatherThemeClass = getWeatherThemeClass(
-    displayWeather.conditionKey,
-    displayWeather.isDay,
-  );
-  const WeatherIcon = getWeatherIcon(
-    displayWeather.conditionKey,
-    displayWeather.isDay,
-  );
-  const dateLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Toronto",
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }).format(now),
-    [now],
-  );
-
-  const metaLabel =
-    displayWeather.highC !== null && displayWeather.lowC !== null
-      ? `H ${displayWeather.highC}${DEGREE}  L ${displayWeather.lowC}${DEGREE}`
-      : dateLabel;
+  const hour = now
+    ? Number(formatToronto(now, { hour: "numeric", hourCycle: "h23" })) + now.getMinutes() / 60
+    : null;
 
   return (
-    <article
-      className={`${styles.card} ${styles.templateCard} ${styles.weatherCard} ${weatherThemeClass} ${loading ? styles.weatherLoading : ""}`}
-    >
-      <div className={styles.weatherBackdrop} aria-hidden="true">
-        <div className={styles.weatherGlow} />
-        <motion.div
-          className={styles.weatherOrb}
-          animate={{
-            y: [0, -6, 0],
-            scale: [1, 1.04, 1],
-          }}
-          transition={{
-            duration: 10,
-            ease: "easeInOut",
-            repeat: Infinity,
-          }}
-        />
-        <div className={styles.weatherClouds}>
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className={styles.weatherGrain} />
-      </div>
-      <div className={styles.compactHeader}>
-        <p className={styles.weatherEyebrow}>Weather</p>
-        <span className={`${styles.microBadge} ${styles.weatherBadge}`}>
-          {displayWeather.location}
-        </span>
-      </div>
-
-      <div className={styles.weatherBody}>
-        <div className={styles.weatherPrimary}>
-          <p className={styles.weatherTemperature}>
-            {displayWeather.temperatureC !== null
-              ? `${displayWeather.temperatureC}${DEGREE}`
-              : displayWeather.isDay
-                ? "Sky"
-                : "Night"}
-          </p>
-          <p className={styles.weatherCondition}>{displayWeather.condition}</p>
-        </div>
-
-        <motion.div
-          className={styles.weatherIconFrame}
-          animate={{
-            rotate: [0, 2, -2, 0],
-            y: [0, -2, 0],
-          }}
-          transition={{
-            duration: 8,
-            ease: "easeInOut",
-            repeat: Infinity,
-          }}
-        >
-          <WeatherIcon className="h-7 w-7" strokeWidth={1.7} />
-        </motion.div>
-      </div>
-
-      <div className={styles.weatherFooter}>
-        <p className={styles.weatherMeta}>{metaLabel}</p>
-        <p className={styles.weatherCaption}>
-          {loading && !weather
-            ? "Checking the sky"
-            : weather
-              ? "Live Toronto atmosphere"
-              : "Toronto atmosphere"}
-        </p>
-      </div>
+    <article className={`${styles.card} ${styles.weatherCard}`}>
+      <TorontoSky weather={weather} loading={loading} hour={hour} />
     </article>
   );
 }
 
-function getWeatherThemeClass(conditionKey: WeatherConditionKey, isDay: boolean) {
-  if (!isDay && (conditionKey === "clear" || conditionKey === "partly-cloudy")) {
-    return styles.weatherNight;
-  }
+/** How far the page scrolls while a card settles into place. */
+const REVEAL_DISTANCE = 280;
 
-  switch (conditionKey) {
-    case "clear":
-      return styles.weatherClear;
-    case "partly-cloudy":
-      return styles.weatherPartlyCloudy;
-    case "cloudy":
-      return styles.weatherCloudy;
-    case "fog":
-      return styles.weatherFog;
-    case "rain":
-      return styles.weatherRain;
-    case "snow":
-      return styles.weatherSnow;
-    case "storm":
-      return styles.weatherStorm;
-    default:
-      return styles.weatherCloudy;
-  }
-}
-
-function getWeatherIcon(conditionKey: WeatherConditionKey, isDay: boolean) {
-  if (!isDay && (conditionKey === "clear" || conditionKey === "partly-cloudy")) {
-    return conditionKey === "partly-cloudy" ? CloudMoon : MoonStar;
-  }
-
-  switch (conditionKey) {
-    case "clear":
-      return SunMedium;
-    case "partly-cloudy":
-      return CloudSun;
-    case "cloudy":
-      return Cloud;
-    case "fog":
-      return CloudFog;
-    case "rain":
-      return CloudRain;
-    case "snow":
-      return CloudSnow;
-    case "storm":
-      return Zap;
-    default:
-      return Cloud;
-  }
-}
-
-function FeatureWorkCard({
-  project,
-  className,
-  description,
-  stats,
-  ctaLabel = "Learn More",
-}: FeatureWorkCardProps) {
-  const isLapisCard = project.slug === "lapis";
-
-  return (
-    <Link href={`/projects/${project.slug}`} className={`${styles.cardLink} ${className}`}>
-      <article
-        className={`${styles.card} ${styles.featureCard} ${project.slug === "td-securities" ? styles.tdFeatureCard : styles.neutralFeatureCard}`}
-        style={
-          {
-            "--project-base": project.palette.base,
-            "--project-ink": project.palette.ink,
-          } as CSSProperties
-        }
-      >
-        <div className={styles.featureMain}>
-          <div className={styles.featureCopy}>
-            <p className={styles.featureEyebrow}>Work</p>
-            {isLapisCard ? (
-              <div className={styles.lapisTitleRow}>
-                <h2 className={styles.featureTitle}>{project.title}</h2>
-              </div>
-            ) : (
-              <h2 className={styles.featureTitle}>{project.title}</h2>
-            )}
-            <p className={styles.featureBody}>{description}</p>
-            {isLapisCard ? (
-              <div className={styles.lapisShotWrap}>
-                <div className={styles.lapisShotStage}>
-                  <div className={styles.lapisShotFrame}>
-                    <Image
-                      src="/carousel/Lapis.png"
-                      alt="Lapis product interface preview"
-                      width={2000}
-                      height={800}
-                      className={styles.lapisShotImage}
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          <div className={styles.featureAside}>
-            <div className={styles.metricStack}>
-              {stats.map((stat) => (
-                <div key={stat.label} className={styles.metricCard}>
-                  <p>{stat.label}</p>
-                  <strong>{stat.value}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.featureFooter}>
-          <span>{project.role}</span>
-          <span className={styles.inlineAction}>
-            {ctaLabel}
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </span>
-        </div>
-      </article>
-    </Link>
-  );
-}
-
+/**
+ * Project cards settle in with the scroll itself rather than on a timer. Nothing shows at the very
+ * top of the page, and `offset` lets the second card in a row trail the first.
+ */
 function ScrollReveal({
   children,
-  delay = 0,
+  offset = 0,
   className,
 }: {
   children: ReactNode;
-  delay?: number;
+  offset?: number;
   className?: string;
 }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollY } = useScroll();
+  const target = useMotionValue(0);
+  const progress = useSpring(target, { stiffness: 170, damping: 30, mass: 0.6 });
+  const opacity = useTransform(progress, [0, 1], [0, 1]);
+  const y = useTransform(progress, [0, 1], [56, 0]);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) {
+      return;
+    }
+
+    const update = () => {
+      /* offsetTop ignores the transform, so the card's own movement can't feed back in. */
+      let top = 0;
+      for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) {
+        top += node.offsetTop;
+      }
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const start = Math.max(0, top - window.innerHeight) + offset;
+      const end = Math.max(start + 1, Math.min(start + REVEAL_DISTANCE, maxScroll));
+      const linear = Math.min(1, Math.max(0, (scrollY.get() - start) / (end - start)));
+      target.set(1 - (1 - linear) ** 2);
+    };
+
+    update();
+    const stop = scrollY.on("change", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("resize", update);
+    return () => {
+      stop();
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [offset, scrollY, target]);
+
   return (
     <motion.div
+      ref={ref}
       className={`${introStyles.scrollRevealWrap} ${className ?? ""}`}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.6, delay, ease: INTRO_EASE }}
+      style={{ opacity, y }}
     >
       {children}
     </motion.div>
   );
 }
 
-export function WorkMosaic() {
+export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
   const { phase, registerAboutRef, triggerCascade } = useIntroPhase();
   const aboutRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLElement | null>(null);
+  const firstRef = useRef<HTMLDivElement | null>(null);
+  const secondRef = useRef<HTMLDivElement | null>(null);
+  const cueRef = useRef<HTMLAnchorElement | null>(null);
+  const turnTo = useTwoScreens({
+    first: firstRef,
+    second: secondRef,
+    cue: cueRef,
+    ready: phase === "complete",
+  });
+
+  useCardWeight(shellRef, phase === "complete");
 
   useEffect(() => {
     registerAboutRef(aboutRef);
@@ -706,8 +408,9 @@ export function WorkMosaic() {
   };
 
   return (
-    <section className={styles.pageShell}>
-      <div className={styles.grid}>
+    <section ref={shellRef} className={styles.pageShell}>
+      <div ref={firstRef} className={styles.firstScreen}>
+        <div className={introStyles.heroGrid}>
         {/* ── AboutCard with voosh reveal ── */}
         <motion.div
           ref={aboutRef}
@@ -723,30 +426,13 @@ export function WorkMosaic() {
           <StaticNoise visible={isAnimating && !aboutRevealed} />
           <VooshGlow active={phase === "about-reveal"} />
           <article className={`${styles.card} ${styles.aboutCard}`}>
-            <div className={styles.aboutLead}>
-              <h1 className={styles.aboutTitle}>
-              Hi, I'm Josh! A software engineer, product minded builder, and Computer Science student
-
-              </h1>
-              <p className={styles.aboutBody}>
-                I'm passionate about making things that become real and
-                consequential, whether that's an app, a product experience, or
-                music.
-              </p>
-            </div>
-
-            <ul className={styles.aboutList}>
-              {aboutBullets.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-
-            <div className={styles.pillRow}>
-              <span className={styles.pill}>
-                <MapPin className="h-3.5 w-3.5" strokeWidth={1.7} />
-                Toronto, Ontario
-              </span>
-            </div>
+            <h1 className={styles.aboutTitle}>
+              Hey, I&apos;m Josh, a software engineer, musician, product
+              designer and computer science graduate.
+            </h1>
+            {activity ? (
+              <CommitGraph activity={activity} active={aboutRevealed} />
+            ) : null}
           </article>
         </motion.div>
 
@@ -770,7 +456,7 @@ export function WorkMosaic() {
         </motion.div>
 
         <motion.div
-          className={`${introStyles.introContactWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
+          className={`${introStyles.introWeatherWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
           initial={retroInitial}
           animate={cascadeRevealed ? retroClear : retroInitial}
           transition={
@@ -784,259 +470,130 @@ export function WorkMosaic() {
           {waitingForCascade && (
             <div className={introStyles.clickableOverlay} onClick={triggerCascade} />
           )}
-          <ContactCard />
-        </motion.div>
-
-        <motion.div
-          className={`${introStyles.introWeatherWrap} ${isAnimating ? introStyles.introAnimating : ""}`}
-          initial={retroInitial}
-          animate={cascadeRevealed ? retroClear : retroInitial}
-          transition={
-            cascadeRevealed
-              ? { duration: 0.7, delay: 0.6, ease: INTRO_EASE }
-              : { duration: 0 }
-          }
-        >
-          <StaticNoise visible={isAnimating && !cascadeRevealed} />
-          <VooshGlow active={phase === "cascade-reveal"} />
-          {waitingForCascade && (
-            <div className={introStyles.clickableOverlay} onClick={triggerCascade} />
-          )}
           <WeatherCard />
         </motion.div>
+        </div>
 
-        {/* ── Scroll-reveal clusters ── */}
+        <a
+          ref={cueRef}
+          href="#selected-work"
+          className={`${styles.moreBelow} ${phase === "complete" ? styles.moreBelowVisible : ""}`}
+          onClick={(event) => {
+            if (turnTo("second")) event.preventDefault();
+          }}
+        >
+          Selected work
+          <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+        </a>
+      </div>
+
+      <div ref={secondRef} id="selected-work" aria-label="Selected work" className={styles.secondScreen}>
         <div className={styles.topCluster}>
-          <ScrollReveal delay={0} className={styles.tdCard}>
-            <FeatureWorkCard
-              project={tdProject}
-              className=""
-              description="Contributing to Java services, regression testing, and React improvements for the Market Risk Insights platform supporting trading workflows."
-              stats={[
-                { label: "Position", value: "Software Eng Co-op" },
-                { label: "Team", value: "Market Risk Insights" },
-                { label: "Tools", value: "Java, React, Cucumber" },
-              ]}
-              ctaLabel="Role details"
+          <div className={styles.tdCard}>
+            <TradingCard
+              title={tdProject.title}
+              line="Trading floor applications for the front and middle office."
+              role={tdProject.role}
+              dates={tdProject.duration}
+              href={`/projects/${tdProject.slug}`}
+              brand="td"
+            />
+          </div>
+
+          <div className={styles.lapisCard}>
+            <GlobeCard
+              title={lapisProject.title}
+              line="Competitive intelligence for deep-tech R&D."
+              role={lapisProject.role}
+              dates={lapisProject.duration}
+              href={`/projects/${lapisProject.slug}`}
+              brand="lapis"
+            />
+          </div>
+
+          <div className={styles.shiftedRow}>
+            <div id="projects" className={styles.inBetweenCard}>
+              <ScrollReveal>
+                <InBetweenCard
+                  title={inBetweenProject.title}
+                  line="A map of Toronto's creative and third spaces."
+                  role="Project"
+                  dates={inBetweenProject.duration}
+                  href={`/projects/${inBetweenProject.slug}`}
+                />
+              </ScrollReveal>
+            </div>
+
+            <ScrollReveal offset={60} className={styles.resydCard}>
+              <ResydCard
+                title={resydProject.title}
+                line="Books the table while you do something else."
+                role="Project"
+                dates={resydProject.duration}
+                href={`/projects/${resydProject.slug}`}
+                site={resydProject.website ?? ""}
+              />
+            </ScrollReveal>
+          </div>
+
+          <ScrollReveal className={styles.deloeCard}>
+            <DeloeCard
+              title={deloeProject.title}
+              line="Moving day, with help from students who own a truck."
+              role={deloeProject.role}
+              dates={deloeProject.duration}
+              href={`/projects/${deloeProject.slug}`}
+              brand="deloe"
             />
           </ScrollReveal>
 
-          <ScrollReveal delay={0.12} className={styles.lapisCard}>
-            <FeatureWorkCard
-              project={lapisProject}
-              className=""
-              description="Founding engineering at Lapis, an AI-native research operations platform. Built across agent workflows, semantic retrieval, tabular data handling, document systems, enterprise integrations, and the core product experience."
-              stats={[
-                { label: "Position", value: "Founding Eng" },
-                { label: "Team", value: "Core Platform" },
-                { label: "Tools", value: "Next.js, Node.js, AI Systems" },
-              ]}
-            />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.08} className={styles.resydCard}>
-            <Link
-              href={`/projects/${resydProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.previewCard}`}>
-                <div className={styles.compactHeader}>
-                  <p className={styles.eyebrow}>Project</p>
-                </div>
-                <div className={styles.previewBody}>
-                  <div className={styles.previewCopy}>
-                  <h2 className={styles.cardTitle}>Get Resyd</h2>
-                  <p className={styles.cardBody}>
-                    Reservation monitoring and auto-booking for people who decide late and move
-                    fast.
-                  </p>
-                </div>
-                  <div className={styles.resydMock}>
-                    <Image
-                      src="/resy2.jpg"
-                      alt="Get Resyd reservation booking flow shown on a laptop screen"
-                      width={788}
-                      height={424}
-                      className={styles.resydImage}
-                    />
-                  </div>
-                </div>
-              </article>
-            </Link>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.04} className={styles.inBetweenCard}>
-            <Link
-              href={`/projects/${inBetweenProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.imageCard}`}>
-                <div className={styles.imageWrap}>
-                  <Image
-                    src="/carousel/in-between.jpg"
-                    alt="The In-Between Spaces interface preview"
-                    fill
-                    sizes="(max-width: 720px) 100vw, (max-width: 1080px) 100vw, 56vw"
-                    className={styles.coverImage}
-                  />
-                </div>
-                <div className={styles.imageCopy}>
-                  <div className={styles.compactHeader}>
-                    <p className={styles.eyebrow}>Project</p>
-                    <span className={styles.microBadge}>Toronto map</span>
-                  </div>
-                  <h2 className={styles.imageTitle}>{inBetweenProject.title}</h2>
-                  <p className={styles.imageBody}>
-                    A calmer map for discovering third spaces and coworking
-                    spots across Toronto that are typically hidden from the public.
-                  </p>
-                </div>
-              </article>
-            </Link>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.16} className={styles.kicCard}>
-            <Link
+          <ScrollReveal offset={60} className={styles.kicCard}>
+            <SneakerCard
+              title={kicProject.title}
+              line="Bots that bought the shoes. About $2M in sales."
+              role={kicProject.role}
+              dates={kicProject.duration}
               href={`/projects/${kicProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.compactProjectCard} ${styles.kicPanel}`}>
-                <p className={styles.eyebrow}>Work</p>
-                <h2 className={styles.cardTitle}>{kicProject.title}</h2>
-                <p className={styles.cardBody}>
-                  Founder-led resale operation with internal systems for
-                  monitoring, inventory, pricing, and execution.
-                </p>
-                <div className={styles.statInline}>
-                  <span>Revenue</span>
-                  <strong>$2M</strong>
-                </div>
-              </article>
-            </Link>
+              brand="kic"
+            />
           </ScrollReveal>
         </div>
 
         <div className={styles.bottomCluster}>
-          <ScrollReveal delay={0} className={styles.deloeCard}>
-            <Link
-              href={`/projects/${deloeProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.compactProjectCard} ${styles.deloePanel}`}>
-                <div className={styles.compactHeader}>
-                  <p className={styles.eyebrow}>Project</p>
-                </div>
-                <h2 className={styles.cardTitle}>Deloe</h2>
-                <p className={styles.cardBody}>
-                  Startup MVP for affordable student moving, with user-mover
-                  matching, pricing, and a mover dashboard.
-                </p>
-                <div className={styles.cardMetaRow}>
-                  <span>Marketplace MVP</span>
-                  <span>Matching system</span>
-                </div>
-              </article>
-            </Link>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.06} className={styles.cidelCard}>
-            <Link
+          <ScrollReveal className={styles.cidelCard}>
+            <CidelCard
+              title={cidelProject.title}
+              line="A secure internal banking platform, and the automation around it."
+              role={cidelProject.role}
+              dates={cidelProject.duration}
               href={`/projects/${cidelProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.cidelFeatureCard}`}>
-                <div className={styles.compactHeader}>
-                  <p className={styles.eyebrow}>Work</p>
-                </div>
-                <div className={styles.cidelMain}>
-                  <div className={styles.cidelText}>
-                    <h2 className={styles.cardTitle}>Cidel</h2>
-                    <p className={styles.cardBody}>
-                      Banking platform delivery, internal tooling, and workflow
-                      automation for finance operations.
-                    </p>
-                  </div>
-                  <div className={styles.cidelStats}>
-                    <div className={styles.metricCard}>
-                      <p>Position</p>
-                      <strong>Software Dev Intern</strong>
-                    </div>
-                    <div className={styles.metricCard}>
-                      <p>Team</p>
-                      <strong>Wealth Systems</strong>
-                    </div>
-                    <div className={styles.metricCard}>
-                      <p>Tools</p>
-                      <strong>Java, SQL, React</strong>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.cardMetaRow}>
-                  <span>Role details</span>
-                  <span className={styles.inlineAction}>
-                    Role details
-                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  </span>
-                </div>
-              </article>
-            </Link>
+              brand="cidel"
+            />
           </ScrollReveal>
 
-          <ScrollReveal delay={0.12} className={styles.cohereCard}>
-            <Link
+          <ScrollReveal offset={60} className={styles.cohereCard}>
+            <LogoCard
+              title={cohereProject.title}
+              line="Labelled and tested the data behind their models."
+              role={cohereProject.role}
+              dates={cohereProject.duration}
               href={`/projects/${cohereProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.logoCard} ${styles.miniLogoCard}`}>
-                <div className={styles.logoFrame}>
-                  <Image
-                    src="/carousel/cohere_ai_logo.png"
-                    alt="Cohere logo"
-                    fill
-                    sizes="160px"
-                    className={styles.logoImage}
-                  />
-                </div>
-                <div className={styles.logoCopy}>
-                  <p className={styles.eyebrow}>Work</p>
-                  <h2 className={styles.cardTitle}>Cohere</h2>
-                  <p className={styles.cardBody}>
-                    LLM dataset evaluation and QA support for production model
-                    workflows.
-                  </p>
-                </div>
-              </article>
-            </Link>
+              logo="/carousel/cohere_ai_logo.png"
+            />
           </ScrollReveal>
 
-          <ScrollReveal delay={0.12} className={styles.westernuCard}>
-            <Link
+          <ScrollReveal className={styles.westernuCard}>
+            <LogoCard
+              title={westernuProject.title}
+              line="Kept the AI club's books and found its sponsors."
+              role={westernuProject.role}
+              dates={westernuProject.duration}
               href={`/projects/${westernuProject.slug}`}
-              className={styles.cardLink}
-            >
-              <article className={`${styles.card} ${styles.logoCard} ${styles.miniLogoCard}`}>
-                <div className={styles.logoFrame}>
-                  <Image
-                    src="/carousel/westernuai_logo_transparent.png"
-                    alt="WesternU AI logo"
-                    fill
-                    sizes="160px"
-                    className={styles.logoImage}
-                  />
-                </div>
-                <div className={styles.logoCopy}>
-                  <p className={styles.eyebrow}>Volunteer</p>
-                  <h2 className={styles.cardTitle}>WesternU AI</h2>
-                  <p className={styles.cardBody}>
-                    Directed club finances and built Python sponsor-outreach tools
-                    that used AI to support Western AI events.
-                  </p>
-                </div>
-              </article>
-            </Link>
+              logo="/carousel/westernuai_logo_transparent.png"
+            />
           </ScrollReveal>
 
-          <ScrollReveal delay={0.18} className={introStyles.scrollPhotoAlbumWrap}>
+          <ScrollReveal offset={60} className={styles.photoCard}>
             <PhotoAlbumCard />
           </ScrollReveal>
         </div>

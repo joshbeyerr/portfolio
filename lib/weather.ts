@@ -15,6 +15,11 @@ export type WorkWeatherSnapshot = {
   isDay: boolean;
   highC: number | null;
   lowC: number | null;
+  /** Today's temperature for each hour from midnight. Empty if unavailable. */
+  hourlyC: number[];
+  /** Hours since midnight, e.g. 16.75 for 4:45 p.m. */
+  sunrise: number;
+  sunset: number;
   fetchedAt: string;
 };
 
@@ -24,9 +29,14 @@ type OpenMeteoResponse = {
     weather_code?: number;
     is_day?: number;
   };
+  hourly?: {
+    temperature_2m?: number[];
+  };
   daily?: {
     temperature_2m_max?: number[];
     temperature_2m_min?: number[];
+    sunrise?: string[];
+    sunset?: string[];
   };
 };
 
@@ -106,12 +116,19 @@ export function getConditionLabel(
   }
 }
 
+/** "2026-12-22T16:45" (already Toronto time) to 16.75. */
+function toHour(value: string | undefined, fallback: number) {
+  const match = value?.match(/T(\d{2}):(\d{2})/);
+  return match ? Number(match[1]) + Number(match[2]) / 60 : fallback;
+}
+
 export async function fetchTorontoWeather(): Promise<WorkWeatherSnapshot> {
   const endpoint = new URL("https://api.open-meteo.com/v1/forecast");
   endpoint.searchParams.set("latitude", String(TORONTO_COORDINATES.latitude));
   endpoint.searchParams.set("longitude", String(TORONTO_COORDINATES.longitude));
   endpoint.searchParams.set("current", "temperature_2m,weather_code,is_day");
-  endpoint.searchParams.set("daily", "temperature_2m_max,temperature_2m_min");
+  endpoint.searchParams.set("hourly", "temperature_2m");
+  endpoint.searchParams.set("daily", "temperature_2m_max,temperature_2m_min,sunrise,sunset");
   endpoint.searchParams.set("forecast_days", "1");
   endpoint.searchParams.set("timezone", "America/Toronto");
 
@@ -144,6 +161,9 @@ export async function fetchTorontoWeather(): Promise<WorkWeatherSnapshot> {
     isDay,
     highC: typeof high === "number" ? Math.round(high) : null,
     lowC: typeof low === "number" ? Math.round(low) : null,
+    hourlyC: payload.hourly?.temperature_2m?.slice(0, 24) ?? [],
+    sunrise: toHour(payload.daily?.sunrise?.[0], 7),
+    sunset: toHour(payload.daily?.sunset?.[0], 19),
     fetchedAt: new Date().toISOString(),
   };
 }

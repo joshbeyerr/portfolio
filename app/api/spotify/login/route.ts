@@ -5,9 +5,14 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getSpotifyAuthorizeUrl,
   isSpotifyConfigured,
+  spotifySetupEnabled,
 } from "@/lib/spotify";
 
 export async function GET(request: NextRequest) {
+  if (!spotifySetupEnabled) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   if (!isSpotifyConfigured()) {
     return NextResponse.json(
       { error: "Spotify is not configured on the server." },

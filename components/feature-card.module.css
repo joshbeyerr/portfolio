@@ -1,0 +1,137 @@
+/* The frame shared by the two big work cards. What moves inside each one lives in its own file. */
+.card {
+  --card: #f5f5f5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: clamp(520px, 39vw, 580px);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+  padding: 28px;
+  /* Settles slowly, as if the card had some weight. See lib/use-card-weight.ts. */
+  transition: transform 500ms cubic-bezier(.2, .8, .3, 1);
+}
+
+:global(html[data-theme="dark"]) .card {
+  --card: #131313;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.title {
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+
+.link {
+  outline: none;
+}
+
+.link span {
+  white-space: nowrap;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.link svg {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  vertical-align: -0.06em;
+  color: var(--muted);
+  transition:
+    color 180ms ease,
+    transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .link:hover svg {
+    color: var(--ink);
+    transform: translateX(4px);
+  }
+}
+
+.line,
+.role {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.line {
+  margin-top: 8px;
+}
+
+.role {
+  margin-top: 4px;
+  text-wrap: balance;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.readout strong {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* The quieter cards further down the page. */
+.small {
+  min-height: 300px;
+}
+
+.small .title {
+  font-size: 24px;
+}
+
+.small .link svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 720px) {
+  .card {
+    min-height: 480px;
+    padding: 22px 20px 20px;
+  }
+
+  .small {
+    min-height: 260px;
+  }
+}

@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { spotifySetupEnabled } from "@/lib/spotify";
+
 export async function GET(request: NextRequest) {
+  if (!spotifySetupEnabled) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const refreshToken = request.cookies.get("spotify_pending_refresh_token")?.value;
 
   if (!refreshToken) {

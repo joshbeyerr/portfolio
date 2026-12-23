@@ -1,0 +1,69 @@
+.mark {
+  display: block;
+  flex: none;
+  height: 38px;
+  background: var(--ink);
+  mask: var(--shape) center / contain no-repeat;
+  transition: background-color 220ms ease;
+}
+
+.mark[data-brand="td"] {
+  --shape: url("/marks/td.webp");
+  --brand: #3fae2a;
+  aspect-ratio: 179 / 160;
+}
+
+.mark[data-brand="lapis"] {
+  --shape: url("/marks/lapis.webp");
+  --brand: #2962a0;
+  aspect-ratio: 126 / 160;
+}
+
+:global(html[data-theme="dark"]) .mark[data-brand="lapis"] {
+  --brand: #6fa8ec;
+}
+
+.mark[data-brand="cidel"] {
+  --shape: url("/marks/cidel.webp");
+  --brand: #5b56a0;
+  height: 26px;
+  aspect-ratio: 483 / 160;
+}
+
+.mark[data-brand="deloe"] {
+  --shape: url("/marks/deloe.webp");
+  --brand: #6b4df5;
+  height: 34px;
+  aspect-ratio: 145 / 160;
+}
+
+/* Its logo is black and white, so it stays that way. */
+.mark[data-brand="kic"] {
+  --shape: url("/marks/kic.webp");
+  --brand: var(--ink);
+  height: 40px;
+  aspect-ratio: 164 / 160;
+}
+
+:global(html[data-theme="dark"]) .mark[data-brand="cidel"] {
+  --brand: #a5a1e6;
+}
+
+:global(html[data-theme="dark"]) .mark[data-brand="deloe"] {
+  --brand: #9d88ff;
+}
+
+/* In its own colours while the card is pointed at. */
+@media (hover: hover) {
+  article:hover > header > .mark {
+    background: var(--brand);
+  }
+}
+
+/* The wide one leaves room for the text on a phone. */
+@media (max-width: 720px) {
+  .mark[data-brand="cidel"] {
+    height: 18px;
+    margin-top: 5px;
+  }
+}
