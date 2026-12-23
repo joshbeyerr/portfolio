@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Volume2, X } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
+import { wayIn } from "@/lib/cabin-door";
 import { useRecordPlayer } from "@/lib/use-record-player";
 import type { VinylRecord } from "@/lib/vinyl";
 import styles from "./vinyl-room.module.css";
@@ -228,7 +229,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
     const patience = new Promise((resolve) => {
       timer = window.setTimeout(resolve, 2500);
     });
-    Promise.race([loaded, patience]).then(() => {
+    Promise.race([loaded, patience]).then(wayIn).then(() => {
       window.clearTimeout(timer);
       if (gone) return;
       setWall("landing");

@@ -1,0 +1,136 @@
+/* Everything here is measured in picture pixels: --s is one of them on this screen. */
+.door {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  cursor: default;
+  touch-action: none;
+}
+
+.door img {
+  display: block;
+  max-width: none;
+}
+
+/* What is on the other side, until the page takes over. */
+.light {
+  position: absolute;
+  inset: 0;
+}
+
+.light img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(1100 * var(--s));
+}
+
+.world {
+  position: absolute;
+  /* The middle of the door is the middle of the window. */
+  top: calc(50% - 464 * var(--s));
+  left: calc(50% - 832 * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
+  transform-origin: calc(832 * var(--s)) calc(464 * var(--s));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.leaf {
+  position: absolute;
+  top: calc(184 * var(--s));
+  left: calc(686 * var(--s));
+  width: calc(290 * var(--s));
+  height: calc(516 * var(--s));
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.leaf > img:first-child {
+  width: 100%;
+  height: 100%;
+}
+
+.leaf .glass {
+  position: absolute;
+  top: calc(122 * var(--s));
+  left: calc(100 * var(--s));
+  width: calc(92 * var(--s));
+  height: calc(96 * var(--s));
+  opacity: 0.9;
+}
+
+/* The door turns away from the daylight as it opens. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #160c05, #2a180b);
+  mask: url("/cabin/door.webp") 0 0 / 100% 100%;
+  opacity: 0;
+}
+
+/* How thick the wall is: dark at the front, and lit from inside further back. */
+.frame {
+  position: absolute;
+  top: calc(178 * var(--s));
+  left: calc(687 * var(--s));
+  width: calc(291 * var(--s));
+  height: calc(522 * var(--s));
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, #b07a44 calc(var(--slice) * 13%), #1a110a);
+  stroke-width: 9;
+  transform: translateZ(calc((-3 - var(--slice) * 5) * var(--s)));
+}
+
+.frame path {
+  transform: scale(1.028, 1.014);
+  transform-origin: center;
+}
+
+/* The near side of the frame, seen edge on. */
+.post {
+  position: absolute;
+  top: calc(228 * var(--s));
+  left: calc(977 * var(--s));
+  width: calc(42 * var(--s));
+  height: calc(472 * var(--s));
+  filter: brightness(1.05) sepia(0.45) saturate(1.5);
+  transform: rotateY(90deg);
+  transform-origin: 0 50%;
+}
+
+.spill {
+  position: absolute;
+  top: calc(58 * var(--s));
+  left: calc(497 * var(--s));
+  width: calc(671 * var(--s));
+  height: calc(878 * var(--s));
+  opacity: 0;
+  transform: translateZ(1px);
+}
+
+/* Night, with only the lamp on. */
+:global(html[data-theme="dark"]) .wall,
+:global(html[data-theme="dark"]) .leaf > img:first-child {
+  filter: brightness(0.36) saturate(0.7);
+}
+
+:global(html[data-theme="dark"]) .spill {
+  filter: brightness(0.72);
+}

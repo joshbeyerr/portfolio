@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "@fontsource/inter/index.css";
 import "@fontsource/inter/600.css";
 import "./globals.css";
+import { CabinDoor } from "@/components/cabin-door";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.joshuabeyer.xyz"),
@@ -47,6 +48,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         {children}
+        <CabinDoor />
       </body>
     </html>
   );

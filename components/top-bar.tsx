@@ -5,6 +5,7 @@ import { Heart, Moon, Music2, Sun } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { MusicPanel } from "@/components/music-panel";
+import { throughTheDoor } from "@/lib/cabin-door";
 import { navigationItems } from "@/lib/site-data";
 import { isGoingBack, markVisited } from "@/lib/return-home";
 import type { SpotifyPlayback } from "@/lib/spotify";
@@ -142,7 +143,10 @@ function MusicTool({ playback, active }: {
         className={`record ${playback?.isPlaying ? "record-playing" : ""} ${isOpen ? "record-open" : ""}`}
         aria-label="Vinyl library"
         aria-current={active ? "page" : undefined}
-        onClick={() => setHovered(false)}
+        onClick={(event) => {
+          setHovered(false);
+          throughTheDoor(event);
+        }}
       >
         <span className="record-vinyl" />
         <span className="record-sleeve">
@@ -244,6 +248,7 @@ export function TopBar({ activePath, facts }: TopBarProps) {
           href="/vinyl"
           className="landing-nav-link landing-nav-phone"
           aria-current={current === "/vinyl" ? "true" : undefined}
+          onClick={throughTheDoor}
         >
           Vinyl
         </Link>
