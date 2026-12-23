@@ -66,7 +66,8 @@ const AUTO_TIMINGS: Partial<
   "cascade-reveal": { next: "complete", delay: 1400 },
 };
 
-/* Phones and touch devices skip the intro; matching CSS in the module hides it before JS runs. */
+/* Phones and touch devices skip the intro; matching CSS in the module hides it before JS runs.
+   The script in app/layout.tsx has a copy of this query and of the storage key. */
 const SKIP_INTRO_QUERY =
   "(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 720px)";
 
@@ -196,6 +197,20 @@ export function IntroAnimationProvider({ children }: { children: ReactNode }) {
 
     return () => window.clearTimeout(initTimer);
   }, []);
+
+  /* The facts in the top bar sit outside this tree, and stay blurred until the last cards clear. */
+  useEffect(() => {
+    if (phase === "complete" && sessionStorage.getItem(INTRO_STORAGE_KEY) !== "1") {
+      /* Every visit starts here for a moment, before the intro has been decided on. */
+      if (!window.matchMedia(SKIP_INTRO_QUERY).matches) return;
+    }
+    const root = document.documentElement;
+    if (phase === "complete" || phase === "cascade-reveal") delete root.dataset.intro;
+    else root.dataset.intro = "on";
+    return () => {
+      delete root.dataset.intro;
+    };
+  }, [phase]);
 
   /* Auto-advancing phases */
   useEffect(() => {

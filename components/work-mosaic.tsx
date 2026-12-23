@@ -23,7 +23,7 @@ import { GlobeCard } from "./globe-card";
 import { ResydCard } from "./resyd-card";
 import { TradingCard } from "./trading-card";
 import type { GithubActivity } from "@/lib/github";
-import { useCardWeight } from "@/lib/use-card-weight";
+import { usePointedCard } from "@/lib/use-pointed-card";
 import { useTwoScreens } from "@/lib/use-two-screens";
 import { TorontoSky } from "./toronto-sky";
 import type { WorkWeatherSnapshot } from "@/lib/weather";
@@ -378,7 +378,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
     ready: phase === "complete",
   });
 
-  useCardWeight(shellRef, phase === "complete");
+  usePointedCard(shellRef, phase === "complete");
 
   useEffect(() => {
     registerAboutRef(aboutRef);

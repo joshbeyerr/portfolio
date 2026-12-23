@@ -220,6 +220,18 @@
     radial-gradient(circle, #0c0a08 0 1.6%, var(--label) 1.9% 16.5%, #0b0b0b 17% 19%, transparent 19.4%),
     conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.16) 13%, transparent 19% 52%, rgba(255, 255, 255, 0.13) 62%, transparent 70%),
     repeating-radial-gradient(circle, #131313 0 1.5px, #1d1d1d 2px 3px);
+  cursor: pointer;
+  transition: translate 500ms cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Comes out a little further while it plays, so more of the label shows. */
+.disc[data-playing="true"] {
+  translate: 8% 0;
+}
+
+.disc:focus-visible {
+  outline: 2px solid #f6f1e8;
+  outline-offset: 3px;
 }
 
 .details {
@@ -247,6 +259,31 @@
 
 .details .note {
   color: rgba(246, 241, 232, 0.72);
+}
+
+/* What the disc plays. It lights up while it does. */
+.details .song {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 22px;
+  color: rgba(246, 241, 232, 0.6);
+  transition: color 250ms ease;
+}
+
+.song svg {
+  flex: none;
+}
+
+.song a {
+  text-decoration: underline;
+  text-decoration-color: rgba(246, 241, 232, 0.35);
+  text-underline-offset: 4px;
+}
+
+.details .song[data-playing="true"],
+.details .song:has(a:hover, a:focus-visible) {
+  color: #f6f1e8;
 }
 
 .controls {
@@ -373,6 +410,15 @@
 
   .details h2 {
     font-size: 28px;
+  }
+
+  .details .song {
+    justify-content: center;
+  }
+
+  /* There's no room for it to come out further. */
+  .disc[data-playing="true"] {
+    translate: none;
   }
 }
 

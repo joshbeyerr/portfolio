@@ -99,7 +99,6 @@ export function CommitGraph({
   }, [weeks, span]);
 
   const week = selected === null ? null : weeks[selected];
-  const weekEvents = events.filter((event) => event.index === selected);
   const toPercent = (index: number) => (index / weeks.length) * 100;
 
   const selectFromPointer = (event: React.PointerEvent<HTMLInputElement>) => {
@@ -116,7 +115,7 @@ export function CommitGraph({
         <strong>{(week?.count ?? total).toLocaleString("en-CA")}</strong>
         <span>
           {week
-            ? `${narrow ? "two weeks from" : "the week of"} ${formatWeek(week.start)}${weekEvents.map((event) => `, ${event.label}`).join("")}`
+            ? `${narrow ? "two weeks from" : "the week of"} ${formatWeek(week.start)}`
             : "GitHub contributions in the last year"}
         </span>
       </p>
@@ -155,12 +154,12 @@ export function CommitGraph({
         {events.map((event) => {
           const left = toPercent(event.index + 0.5);
           const mark = event.logo ? (
-            <Image src={event.logo} alt={event.label} width={68} height={68} />
+            <Image src={event.logo} alt="" width={68} height={68} />
           ) : (
             event.label
           );
           const label = event.href ? (
-            <Link href={event.href} title={event.label}>
+            <Link href={event.href} aria-label={event.note}>
               {mark}
             </Link>
           ) : (
@@ -182,6 +181,10 @@ export function CommitGraph({
                 }}
               >
                 {label}
+                {/* Opens towards the middle, so it never runs off the card. */}
+                <p className={styles.note} data-side={left < 50 ? "right" : "left"}>
+                  {event.note}
+                </p>
               </div>
             </div>
           );

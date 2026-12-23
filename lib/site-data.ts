@@ -58,12 +58,14 @@ export const brandColors = { td: "#34c759", lapis: "#5b9bf0" };
 export const milestones: {
   date: string;
   label: string;
+  /** What happened then, shown beside the marker when it is pointed at. */
+  note: string;
   /** Square logo from /public. Without one, the label is shown as text. */
   logo?: string;
   href?: string;
 }[] = [
-  { date: "2026-02-15", label: "Lapis", logo: "/carousel/lapis_logo_.png", href: "/projects/lapis" },
-  { date: "2026-08-15", label: "TD", logo: "/carousel/td.jpg", href: "/projects/td-securities" },
+  { date: "2026-02-15", label: "Lapis", note: "At Lapis since November 2025", logo: "/carousel/lapis_logo_.png", href: "/projects/lapis" },
+  { date: "2026-08-15", label: "TD", note: "Full-time at TD since August", logo: "/carousel/td.jpg", href: "/projects/td-securities" },
 ];
 
 export const projects: Project[] = [

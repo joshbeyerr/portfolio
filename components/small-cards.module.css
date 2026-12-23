@@ -27,18 +27,20 @@
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Both lines share one place, and only one of them shows. */
+.sizes [data-bought="true"] {
+  background: var(--mint);
+  color: #0d1018;
+  transition-duration: 60ms;
+}
+
+/* The clock, and what has happened by then. */
 .status {
-  display: grid;
-  margin: 14px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
+  justify-content: space-between;
+  margin-top: 14px;
 }
 
 .status span {
   display: flex;
-  grid-area: 1 / 1;
   align-items: center;
   gap: 8px;
 }
@@ -50,12 +52,11 @@
   background: color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-.status span:last-child {
+.status[data-bought="true"] span {
   color: var(--ink);
-  opacity: 0;
 }
 
-.status span:last-child::before {
+.status[data-bought="true"] span::before {
   background: var(--mint);
 }
 
@@ -179,70 +180,32 @@
 }
 
 @media (hover: hover) {
-  .move:hover .street .truck {
+  .move[data-pointed] .street .truck {
     transform: translateX(calc(100cqw - 428px));
   }
 
-  .move:hover .wheel path {
+  .move[data-pointed] .wheel path {
     transform: rotate(2.5turn);
   }
 
   /* Somebody's home. */
-  .move:hover .window {
+  .move[data-pointed] .window {
     fill: #f2c14e;
     transition-delay: 1500ms;
   }
 
   /* Same speed for both. The short one is done straight away. */
-  .race:hover .times div::after {
+  .race[data-pointed] .times div::after {
     animation: fill 2600ms linear;
   }
 
-  .race:hover .times [data-now]::after {
+  .race[data-pointed] .times [data-now]::after {
     animation-duration: 90ms;
   }
 
-  .flip:hover .logo img {
+  .flip[data-pointed] .logo img {
     transform: perspective(500px) rotateY(1turn);
     transition: transform 900ms cubic-bezier(.3, .7, .2, 1);
-  }
-
-  .drop:is(:hover, :focus-within) .sizes span {
-    background: var(--mint);
-    color: #0d1018;
-    transition: background-color 60ms linear, color 60ms linear;
-    transition-delay: calc(var(--turn) * 50ms + var(--wait, 0ms));
-  }
-
-  .drop:is(:hover, :focus-within) .status span {
-    opacity: 0;
-    transition: opacity 0ms calc(500ms + var(--wait, 0ms));
-  }
-
-  .drop:is(:hover, :focus-within) .status span:last-child {
-    opacity: 1;
-  }
-}
-
-@media (hover: none) {
-  .drop {
-    --wait: 600ms;
-  }
-
-  .drop [data-seen="true"] .sizes span {
-    background: var(--mint);
-    color: #0d1018;
-    transition: background-color 60ms linear, color 60ms linear;
-    transition-delay: calc(var(--turn) * 50ms + var(--wait, 0ms));
-  }
-
-  .drop [data-seen="true"] .status span {
-    opacity: 0;
-    transition: opacity 0ms calc(500ms + var(--wait, 0ms));
-  }
-
-  .drop [data-seen="true"] .status span:last-child {
-    opacity: 1;
   }
 }
 
@@ -307,18 +270,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drop .shop .sizes span,
-  .drop .shop .status span {
+  .sizes span {
     transition: none;
   }
 
   .street .truck,
   .wheel path,
-  .flip:hover .logo img {
+  .flip[data-pointed] .logo img {
     transition: none;
   }
 
-  .race:hover .times div::after {
+  .race[data-pointed] .times div::after {
     animation: none;
   }
 }

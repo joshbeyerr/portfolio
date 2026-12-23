@@ -37,10 +37,11 @@ export default function RootLayout({
       /* Next turns smooth scrolling off while it changes pages. */
       data-scroll-behavior="smooth" lang="en" suppressHydrationWarning>
       <head>
+        {/* Before the first paint: the theme, and whether the intro on /work is about to play. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=t||(matchMedia("(max-width: 720px) and (prefers-color-scheme: dark)").matches?"dark":"light")}catch{}',
+              'try{var t=localStorage.getItem("portfolio-theme");document.documentElement.dataset.theme=t||(matchMedia("(max-width: 720px) and (prefers-color-scheme: dark)").matches?"dark":"light");if(location.pathname==="/work"&&!sessionStorage.getItem("portfolio-intro-played")&&!matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 720px)").matches)document.documentElement.dataset.intro="on"}catch{}',
           }}
         />
       </head>

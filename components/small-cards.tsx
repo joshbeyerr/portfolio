@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type CSSProperties } from "react";
+import { useRef } from "react";
 
-import { useOnScreen } from "@/lib/use-on-screen";
+import { OPENING_TIME, useDropClock } from "@/lib/use-drop-clock";
 
 import card from "./feature-card.module.css";
 import { FeatureHeader, type FeatureHeaderProps } from "./feature-header";
@@ -13,26 +13,25 @@ import { Travel } from "./travel";
 const frame = `${card.card} ${card.small}`;
 
 const SIZES = ["7", "8", "8.5", "9", "9.5", "10", "10.5", "11", "12", "13"];
-/** Every size, gone before anybody else could pick one. The bot runs while the card is pointed at. */
+/** Every size, gone on the stroke of eleven. The clock runs while the card is pointed at. */
 export function SneakerCard(header: FeatureHeaderProps) {
-  const shopRef = useRef<HTMLDivElement | null>(null);
-  /* A phone can't point at it, so there it runs as it scrolls into view. */
-  const onScreen = useOnScreen(shopRef);
+  const clockRef = useRef<HTMLElement | null>(null);
+  const bought = useDropClock(clockRef, SIZES.length);
 
   return (
     <article className={`${frame} ${styles.drop}`}>
       <FeatureHeader {...header} />
-      <div ref={shopRef} className={styles.shop} data-seen={onScreen} aria-hidden="true">
+      <div className={styles.shop} aria-hidden="true">
         <div className={styles.sizes}>
           {SIZES.map((size, index) => (
-            <span key={size} style={{ "--turn": index } as CSSProperties}>
+            <span key={size} data-bought={index < bought}>
               {size}
             </span>
           ))}
         </div>
-        <p className={styles.status}>
-          <span>Waiting for the drop</span>
-          <span>Checked out in 0.5s</span>
+        <p className={`${card.readout} ${styles.status}`} data-bought={bought > 0}>
+          <strong ref={clockRef}>{OPENING_TIME}</strong>
+          <span>{bought > 0 ? `${bought} checked out` : "Drops at 11:00"}</span>
         </p>
       </div>
     </article>

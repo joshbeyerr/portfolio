@@ -2,9 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element -- covers are already sized before they are saved */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, Volume2, X } from "lucide-react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 
+import { useRecordPlayer } from "@/lib/use-record-player";
 import type { VinylRecord } from "@/lib/vinyl";
 import styles from "./vinyl-room.module.css";
 
@@ -60,9 +61,82 @@ function warm(record: VinylRecord | undefined) {
   image.decode().catch(() => {});
 }
 
+/** One turn at 33 rpm. */
+const TURN_MS = 1800;
+
+/** The part of the disc that shows. Pointing at it plays the record, and so does a tap or Enter. */
+function Disc({ record, playing, calm, onPlay, onStop }: {
+  record: VinylRecord;
+  playing: boolean;
+  calm: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+}) {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  const turning = useRef<Animation | null>(null);
+  const over = useRef(false);
+
+  /* Gets up to speed and slows down again, like a real turntable. */
+  useEffect(() => {
+    if (!ref.current || calm || (!playing && !turning.current)) return;
+    turning.current ??= ref.current.animate(
+      { rotate: ["0deg", "360deg"] },
+      { duration: TURN_MS, iterations: Infinity },
+    );
+    const spin = turning.current;
+    const from = spin.playState === "paused" ? 0 : spin.playbackRate;
+    const goal = playing ? 1 : 0;
+    const start = performance.now();
+    if (playing) {
+      spin.playbackRate = Math.max(from, 0.01);
+      spin.play();
+    }
+    let frame = requestAnimationFrame(function step(now) {
+      const part = Math.min(1, Math.max(0, (now - start) / 700));
+      spin.playbackRate = Math.max(from + (goal - from) * part, 0.001);
+      if (part < 1) frame = requestAnimationFrame(step);
+      else if (goal === 0) spin.pause();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing, calm]);
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={styles.disc}
+      data-playing={playing}
+      style={{ "--label": record.color } as CSSProperties}
+      aria-label={record.song ? `Play ${record.song.title}` : "Spin the record"}
+      aria-pressed={playing}
+      /* A move, not an enter: the disc also slides out under a pointer that is standing still. */
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse" || over.current || (!event.movementX && !event.movementY)) return;
+        over.current = true;
+        onPlay();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "mouse") return;
+        over.current = false;
+        onStop();
+      }}
+      onClick={() => (playing ? onStop() : onPlay())}
+    />
+  );
+}
+
 /** The record in hand. It lifts off the shelf and comes to you, and goes back to exactly where it was. */
-function Held({ record, pose, calm }: { record: VinylRecord; pose: Pose; calm: boolean }) {
+function Held({ record, pose, calm, playing, onPlay, onStop }: {
+  record: VinylRecord;
+  pose: Pose;
+  calm: boolean;
+  playing: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+}) {
   const { size, left, top, scale, lift } = pose;
+  /* False on its way back to the shelf. */
+  const out = useIsPresent();
   return (
     <motion.div
       className={styles.held}
@@ -88,7 +162,7 @@ function Held({ record, pose, calm }: { record: VinylRecord; pose: Pose; calm: b
           animate={{ x: "36%", transition: { delay: calm ? 0 : 0.6, duration: 0.7, ease: EASE } }}
           exit={{ x: 0, transition: { duration: 0.2 } }}
         >
-          <div className={styles.disc} style={{ "--label": record.color } as CSSProperties} />
+          <Disc record={record} playing={playing && out} calm={calm} onPlay={onPlay} onStop={onStop} />
         </motion.div>
         <div className={styles.cover} style={{ background: record.color }}>
           <img src={record.photo} alt={`Cover of ${nameOf(record)}`} />
@@ -114,6 +188,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
   const returning = useRef<string | null>(null);
 
   const held = open ? all[open.index] : undefined;
+  const { playing, load, play, stop } = useRecordPlayer();
 
   const pick = (index: number) => {
     const record = all[index];
@@ -121,6 +196,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
     if (!slot) return;
     setWall("hung");
     setOpen({ index, pose: measure(slot) });
+    load(record.song?.preview);
     warm(all[(index + 1) % all.length]);
     warm(all[(index - 1 + all.length) % all.length]);
     /* The slot stays until the record in hand has been drawn over it, so there is never a gap. */
@@ -130,6 +206,7 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
   };
   const close = () => {
     returning.current = held?.id ?? null;
+    stop();
     setOpen(null);
   };
   const step = (by: number) => {
@@ -170,10 +247,13 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
 
   useEffect(() => {
     if (!isOpen) return;
-    const shut = () => setOpen(null);
+    const shut = () => {
+      stop();
+      setOpen(null);
+    };
     window.addEventListener("resize", shut);
     return () => window.removeEventListener("resize", shut);
-  }, [isOpen]);
+  }, [isOpen, stop]);
 
   return (
     <section className={styles.room} aria-label="Vinyl library">
@@ -235,9 +315,9 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
           if (event.key === "ArrowRight") step(1);
           if (event.key === "ArrowLeft") step(-1);
           if (event.key === "Tab") {
-            /* Tab stays among the three buttons while a record is out. */
-            const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
-            const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            /* Tab stays among these while a record is out. */
+            const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>("button, a")];
+            const at = buttons.indexOf(document.activeElement as HTMLElement);
             event.preventDefault();
             buttons[(at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus();
           }
@@ -246,7 +326,17 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
         <AnimatePresence
           onExitComplete={() => setAway(open && held ? [held.id] : [])}
         >
-          {open && held ? <Held key={held.id} record={held} pose={open.pose} calm={calm} /> : null}
+          {open && held ? (
+            <Held
+              key={held.id}
+              record={held}
+              pose={open.pose}
+              calm={calm}
+              playing={playing}
+              onPlay={play}
+              onStop={stop}
+            />
+          ) : null}
         </AnimatePresence>
         <AnimatePresence>
           {open && held ? (
@@ -269,6 +359,14 @@ export function VinylRoom({ records: all }: { records: VinylRecord[] }) {
                 {held.year ? `, ${held.year}` : null}
               </p>
               {held.note ? <p className={styles.note}>{held.note}</p> : null}
+              {held.song ? (
+                <p className={styles.song} data-playing={playing}>
+                  <Volume2 size={15} strokeWidth={1.6} aria-hidden="true" />
+                  <a href={held.song.link} target="_blank" rel="noreferrer" aria-label={`${held.song.title} on Apple Music`}>
+                    {held.song.title}
+                  </a>
+                </p>
+              ) : null}
             </motion.div>
           ) : null}
         </AnimatePresence>

@@ -6,7 +6,12 @@
     "year": "1963",
     "photo": "/vinyl/kennedy-memorial-album.jpg",
     "color": "#7d2a2e",
-    "note": "His speeches, recorded live."
+    "note": "His speeches, recorded live.",
+    "song": {
+      "title": "JFK: A Memorial",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/v4/c9/e6/dd/c9e6ddc2-c880-5c0d-3bb4-a92156dec6c1/mzaf_7202210886557881372.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/jfk-a-memorial/869221215?i=869221217"
+    }
   },
   {
     "id": "wilco-the-album",
@@ -14,7 +19,12 @@
     "artist": "Wilco",
     "year": "2009",
     "photo": "/vinyl/wilco-the-album.jpg",
-    "color": "#e6dfcf"
+    "color": "#e6dfcf",
+    "song": {
+      "title": "You and I",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7b/de/66/7bde66ab-6965-1995-d1fd-77484321b63f/mzaf_15402550937418462307.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/you-and-i/926186587?i=926186602"
+    }
   },
   {
     "id": "chicago-transit-authority",
@@ -22,7 +32,12 @@
     "artist": "Chicago Transit Authority",
     "year": "1969",
     "photo": "/vinyl/chicago-transit-authority.jpg",
-    "color": "#17130f"
+    "color": "#17130f",
+    "song": {
+      "title": "I'm a Man",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/dc/60/5edc6050-de67-c306-eb64-555c5687b246/mzaf_5751563690768346992.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/im-a-man/1012593707?i=1012594032"
+    }
   },
   {
     "id": "velvet-underground-and-nico",
@@ -30,7 +45,12 @@
     "artist": "The Velvet Underground",
     "year": "1967",
     "photo": "/vinyl/velvet-underground-and-nico.jpg",
-    "color": "#ece5d8"
+    "color": "#ece5d8",
+    "song": {
+      "title": "Sunday Morning",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/4f/d7/4f4fd781-75fa-d0f7-b6b6-54f4eb525f03/mzaf_1100325313778209968.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/sunday-morning/1440851613?i=1440851619"
+    }
   },
   {
     "id": "something-anything",
@@ -38,7 +58,12 @@
     "artist": "Todd Rundgren",
     "year": "1972",
     "photo": "/vinyl/something-anything.jpg",
-    "color": "#4f2c4a"
+    "color": "#4f2c4a",
+    "song": {
+      "title": "It Wouldn't Have Made Any Difference",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/0a/cc/2f0acc52-c44e-2b83-a307-fa2e4e3bdef0/mzaf_9016247646684433405.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/it-wouldnt-have-made-any-difference/1084074389?i=1084074839"
+    }
   },
   {
     "id": "can-i-sing",
@@ -46,7 +71,12 @@
     "artist": "Masayoshi Takanaka",
     "year": "1983",
     "photo": "/vinyl/can-i-sing.jpg",
-    "color": "#2b5fa0"
+    "color": "#2b5fa0",
+    "song": {
+      "title": "Cry Baby Cry",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview118/v4/e5/50/8c/e5508c6a-02f5-35e2-ab7c-246b200f80ec/mzaf_5194991743428387662.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/cry-baby-cry/1443880810?i=1443881235"
+    }
   },
   {
     "id": "that-girl-from-ipanema",
@@ -54,7 +84,12 @@
     "artist": "Astrud Gilberto",
     "year": "1977",
     "photo": "/vinyl/that-girl-from-ipanema.jpg",
-    "color": "#12100e"
+    "color": "#12100e",
+    "song": {
+      "title": "The Girl from Ipanema",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/95/82/12/9582125a-dfea-f915-0981-b1fcd4ecc9f9/mzaf_5932142981960388010.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/the-girl-from-ipanema/1623250828?i=1623251094"
+    }
   },
   {
     "id": "o-gringo",
@@ -62,7 +97,12 @@
     "artist": "Bernard Lavilliers",
     "year": "1980",
     "photo": "/vinyl/o-gringo.jpg",
-    "color": "#5b3022"
+    "color": "#5b3022",
+    "song": {
+      "title": "Stand The Ghetto",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/84/62/e2/8462e215-a1e1-7e64-ea52-e702fa736022/mzaf_3672448265962269806.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/stand-the-ghetto/1443298975?i=1443299088"
+    }
   },
   {
     "id": "youre-living-all-over-me",
@@ -70,7 +110,12 @@
     "artist": "Dinosaur Jr.",
     "year": "1987",
     "photo": "/vinyl/youre-living-all-over-me.jpg",
-    "color": "#15130f"
+    "color": "#15130f",
+    "song": {
+      "title": "Little Fury Things",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/03/1a/a8031aa1-bf6b-3044-0ff8-fe1fde299b1c/mzaf_13498154555143921114.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/little-fury-things/1497701141?i=1497701144"
+    }
   },
   {
     "id": "room-on-fire",
@@ -78,7 +123,12 @@
     "artist": "The Strokes",
     "year": "2003",
     "photo": "/vinyl/room-on-fire.jpg",
-    "color": "#1b1a19"
+    "color": "#1b1a19",
+    "song": {
+      "title": "Reptilia",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/82/1c/f2/821cf232-955e-ace3-b24e-9e944f0d000b/mzaf_13672834633152538860.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/reptilia/302987557?i=302987569"
+    }
   },
   {
     "id": "xo",
@@ -86,7 +136,12 @@
     "artist": "Elliott Smith",
     "year": "1998",
     "photo": "/vinyl/xo.jpg",
-    "color": "#2a2927"
+    "color": "#2a2927",
+    "song": {
+      "title": "Waltz #2 (XO)",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/d0/0c/0ed00c61-45c7-0c77-8796-412280200174/mzaf_1248085020794635453.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/waltz-no-2-xo/1440760785?i=1440761088"
+    }
   },
   {
     "id": "figure-8",
@@ -94,7 +149,12 @@
     "artist": "Elliott Smith",
     "year": "2000",
     "photo": "/vinyl/figure-8.jpg",
-    "color": "#efe8da"
+    "color": "#efe8da",
+    "song": {
+      "title": "Son of Sam",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/38/b8/0d/38b80dcc-ac9b-5b64-d8e3-f9aa8416a843/mzaf_7629556846246359066.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/son-of-sam/1440745328?i=1440745584"
+    }
   },
   {
     "id": "ants-from-up-there",
@@ -102,7 +162,12 @@
     "artist": "Black Country, New Road",
     "year": "2022",
     "photo": "/vinyl/ants-from-up-there.jpg",
-    "color": "#a06a3f"
+    "color": "#a06a3f",
+    "song": {
+      "title": "The Place Where He Inserted the Blade",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/55/00/2d/55002d7b-49dc-eaf0-0c27-304bfa32adda/mzaf_14321217240820982700.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/the-place-where-he-inserted-the-blade/1586070259?i=1586070267"
+    }
   },
   {
     "id": "romance",
@@ -110,7 +175,12 @@
     "artist": "Fontaines D.C.",
     "year": "2024",
     "photo": "/vinyl/romance.jpg",
-    "color": "#3e5688"
+    "color": "#3e5688",
+    "song": {
+      "title": "Starburster",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bd/c9/63/bdc9634d-2940-d9a0-3397-3f3bc72f1b19/mzaf_9263256647473440943.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/starburster/1737990072?i=1737990264"
+    }
   },
   {
     "id": "the-new-sound",
@@ -126,7 +196,12 @@
     "artist": "Greg Mendez",
     "year": "2023",
     "photo": "/vinyl/greg-mendez.jpg",
-    "color": "#b8945a"
+    "color": "#b8945a",
+    "song": {
+      "title": "Maria",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/23/d8/4723d85c-0a38-bb4d-8251-2a71598470e2/mzaf_11242444414305231290.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/maria/1763104707?i=1763104887"
+    }
   },
   {
     "id": "where-weve-been",
@@ -134,7 +209,12 @@
     "artist": "Friko",
     "year": "2024",
     "photo": "/vinyl/where-weve-been.jpg",
-    "color": "#7c1f22"
+    "color": "#7c1f22",
+    "song": {
+      "title": "Where We've Been",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/b1/2c/35/b12c35db-4d06-129a-c16d-6f367b419f0b/mzaf_11362368380263795880.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/where-weve-been/1712850116?i=1712850117"
+    }
   },
   {
     "id": "the-holy-cross-tigers",
@@ -142,7 +222,12 @@
     "artist": "Twisted Teens",
     "year": "2026",
     "photo": "/vinyl/the-holy-cross-tigers.jpg",
-    "color": "#5a2736"
+    "color": "#5a2736",
+    "song": {
+      "title": "When We First Met",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/ed/b6/05edb6fc-0bba-ed66-7194-f5880107da6d/mzaf_16649916137826950662.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/when-we-first-met/6797957482?i=6797957484"
+    }
   },
   {
     "id": "baron-von-bullshit-rides-again",
@@ -151,7 +236,12 @@
     "year": "2004",
     "note": "Recorded live in Orlando.",
     "color": "#27477f",
-    "photo": "/vinyl/baron-von-bullshit-rides-again.jpg"
+    "photo": "/vinyl/baron-von-bullshit-rides-again.jpg",
+    "song": {
+      "title": "The Good Times Are Killing Me",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/e1/93/cb/e193cb48-3820-b2a9-6855-3f6f4c87f4a0/mzaf_1210797358826791730.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/the-good-times-are-killing-me/271240240?i=271240254"
+    }
   },
   {
     "id": "the-beat-goes-on",
@@ -159,6 +249,11 @@
     "artist": "Golomb",
     "year": "2025",
     "color": "#b9c2d4",
-    "photo": "/vinyl/the-beat-goes-on.jpg"
+    "photo": "/vinyl/the-beat-goes-on.jpg",
+    "song": {
+      "title": "Real Power",
+      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/2a/ec/5e2aec32-e752-bbbc-f7f7-5361c4d24e2f/mzaf_18136387004805506374.plus.aac.p.m4a",
+      "link": "https://music.apple.com/ca/album/real-power/1809832582?i=1809832605"
+    }
   }
 ]

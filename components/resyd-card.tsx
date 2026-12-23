@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 
 import card from "./feature-card.module.css";
+import { WAKE } from "@/lib/use-pointed-card";
 import { FeatureHeader, type FeatureHeaderProps } from "./feature-header";
 import styles from "./resyd-card.module.css";
 
@@ -14,32 +15,35 @@ const GOT = TIMES.length - 1;
 /** A table it really booked. Pointing at the card looks for it again. */
 export function ResydCard({ site, ...header }: FeatureHeaderProps & { site: string }) {
   const [at, setAt] = useState(GOT);
-  const timer = useRef(0);
+  const cardRef = useRef<HTMLElement | null>(null);
   const booked = at === GOT;
 
-  useEffect(() => () => window.clearInterval(timer.current), []);
-
-  const look = () => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    window.clearInterval(timer.current);
-    setAt(0);
-    timer.current = window.setInterval(
-      () =>
-        setAt((current) => {
-          if (current + 1 >= GOT) window.clearInterval(timer.current);
-          return Math.min(current + 1, GOT);
-        }),
-      330,
-    );
-  };
+  useEffect(() => {
+    const element = cardRef.current;
+    if (!element) return;
+    let timer = 0;
+    const look = () => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      window.clearInterval(timer);
+      setAt(0);
+      timer = window.setInterval(
+        () =>
+          setAt((current) => {
+            if (current + 1 >= GOT) window.clearInterval(timer);
+            return Math.min(current + 1, GOT);
+          }),
+        330,
+      );
+    };
+    element.addEventListener(WAKE, look);
+    return () => {
+      element.removeEventListener(WAKE, look);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   return (
-    <article
-      className={`${card.card} ${styles.resyd}`}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") look();
-      }}
-    >
+    <article ref={cardRef} className={`${card.card} ${styles.resyd}`}>
       <FeatureHeader {...header} />
       <div className={styles.ticket} data-booked={booked}>
         <div className={styles.table}>

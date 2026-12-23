@@ -53,11 +53,9 @@
   --brand: #9d88ff;
 }
 
-/* In its own colours while the card is pointed at. */
-@media (hover: hover) {
-  article:hover > header > .mark {
-    background: var(--brand);
-  }
+/* In its own colours while the card is pointed at. See lib/use-pointed-card.ts. */
+article[data-pointed] > header > .mark {
+  background: var(--brand);
 }
 
 /* The wide one leaves room for the text on a phone. */

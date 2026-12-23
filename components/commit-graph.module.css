@@ -263,3 +263,44 @@
 :global(html[data-theme="dark"]) .milestone img[src*="lapis"] {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* What the marker means, beside its logo. */
+.note {
+  position: absolute;
+  top: 50%;
+  width: max-content;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 -50%;
+  transition: opacity 160ms ease;
+}
+
+.note[data-side="right"] {
+  left: calc(100% + 10px);
+}
+
+.note[data-side="left"] {
+  right: calc(100% + 10px);
+}
+
+.milestoneActive,
+.milestone:has(a:hover, a:focus-visible) {
+  z-index: 1;
+}
+
+.milestoneActive .note,
+.milestone:has(a:hover, a:focus-visible) .note {
+  opacity: 1;
+}
+
+@media (max-width: 350px) {
+  .note {
+    max-width: 128px;
+  }
+}

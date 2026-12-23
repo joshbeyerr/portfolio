@@ -42,10 +42,8 @@
   }
 }
 
-@media (hover: hover) {
-  .inBetween:hover .turning {
-    animation-play-state: running;
-  }
+.inBetween[data-pointed] .turning {
+  animation-play-state: running;
 }
 
 /* The card has a row to itself. */

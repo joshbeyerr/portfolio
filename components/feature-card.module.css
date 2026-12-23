@@ -11,7 +11,7 @@
   background: var(--card);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
   padding: 28px;
-  /* Settles slowly, as if the card had some weight. See lib/use-card-weight.ts. */
+  /* Settles slowly, as if the card had some weight. See lib/use-pointed-card.ts. */
   transition: transform 500ms cubic-bezier(.2, .8, .3, 1);
 }
 
@@ -68,11 +68,9 @@
   outline-offset: -4px;
 }
 
-@media (hover: hover) {
-  .link:hover svg {
-    color: var(--ink);
-    transform: translateX(4px);
-  }
+.card[data-pointed] .link svg {
+  color: var(--ink);
+  transform: translateX(4px);
 }
 
 .line,

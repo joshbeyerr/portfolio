@@ -58,7 +58,7 @@ function dollars(value: number, digits: number) {
 function describe(lots: number, traded: boolean) {
   if (lots > 0) return `You own ${lots * LOT}. Great taste.`;
   if (lots < 0) return `You're betting against ${-lots * LOT} of me. Rude.`;
-  return traded ? "All sold. No hard feelings." : "Pretend money, so go ahead";
+  return traded ? "All sold. No hard feelings." : "Trade away";
 }
 
 /** One stock, one line, two buttons. The stock is Josh, and the price is made up. */
@@ -226,7 +226,7 @@ export function TradingCard(header: FeatureHeaderProps) {
         className={styles.chart}
         aria-hidden="true"
         onPointerMove={(event) => {
-          if (event.pointerType === "mouse") {
+          if (event.pointerType === "mouse" && rootRef.current?.dataset.pointed) {
             aimRef.current = event.clientX - event.currentTarget.getBoundingClientRect().left;
           }
         }}

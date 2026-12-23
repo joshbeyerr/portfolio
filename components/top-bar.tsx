@@ -67,7 +67,10 @@ function Facts({ facts }: { facts: string[] }) {
     if (held || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const timer = window.setInterval(advance, FACT_SECONDS * 1000);
+    const timer = window.setInterval(() => {
+      /* Holds its line while the intro has it blurred. */
+      if (!document.documentElement.dataset.intro) advance();
+    }, FACT_SECONDS * 1000);
     return () => window.clearInterval(timer);
   }, [advance, held]);
 
