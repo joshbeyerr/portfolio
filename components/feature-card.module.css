@@ -9,7 +9,8 @@
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.2);
   background: var(--card);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+  /* Follows the real sun in Toronto. See lib/sun.ts. */
+  box-shadow: var(--sun, 0 8px 20px rgba(0, 0, 0, 0.04));
   padding: 28px;
   /* Settles slowly, as if the card had some weight. See lib/use-pointed-card.ts. */
   transition: transform 500ms cubic-bezier(.2, .8, .3, 1);

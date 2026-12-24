@@ -24,6 +24,7 @@ import { ResydCard } from "./resyd-card";
 import { TradingCard } from "./trading-card";
 import type { GithubActivity } from "@/lib/github";
 import { hasVisited, leaveHome, takeReturnPoint } from "@/lib/return-home";
+import { useSunlight } from "@/lib/sun";
 import { usePointedCard } from "@/lib/use-pointed-card";
 import { useTwoScreens } from "@/lib/use-two-screens";
 import { TorontoSky } from "./toronto-sky";
@@ -403,6 +404,7 @@ export function WorkMosaic({ activity }: { activity: GithubActivity | null }) {
     ready: phase === "complete",
   });
 
+  useSunlight(shellRef);
   usePointedCard(shellRef, phase === "complete");
 
   /* Coming back, the page is as it was left: same place, nothing making an entrance. */

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { BackLink } from "@/components/back-link";
 import { BrandMark } from "@/components/brand-mark";
 import { ItemList } from "@/components/item-list";
+import { NextProject } from "@/components/next-project";
 import { Page } from "@/components/page";
+import { ProjectTitle } from "@/components/project-title";
 import { SectionNav } from "@/components/section-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { Travel } from "@/components/travel";
 import { TopChrome } from "@/components/top-chrome";
-import { profile, projects } from "@/lib/site-data";
+import { profile, projects, type Project } from "@/lib/site-data";
 import styles from "./project.module.css";
 
 type ProjectPageProps = {
@@ -21,6 +22,17 @@ type ProjectPageProps = {
 
 function toId(heading: string) {
   return heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const hasMark = (project: Project) => Boolean(project.brand ?? project.logo);
+
+/** The logo, as a plain shape if there is one. */
+function markOf(project: Project) {
+  return project.brand ? (
+    <BrandMark brand={project.brand} className={styles.mark} />
+  ) : (
+    <Image src={project.logo ?? ""} alt="" width={240} height={240} className={styles.logo} priority />
+  );
 }
 
 export async function generateStaticParams() {
@@ -65,7 +77,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <Page className={styles.layout}>
-      <TopChrome activePath="/work#selected-work" />
+      <TopChrome activePath="/work#selected-work" slug={slug} />
 
       <aside className={styles.side}>
         <BackLink
@@ -81,19 +93,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       <article className={styles.page}>
         <header className={styles.header}>
-          <Travel name={`title-${slug}`}>
-            <h1 className="page-title">{project.title}</h1>
-          </Travel>
+          <ProjectTitle slug={slug} title={project.title} />
           <p>
             {project.role}, {project.duration}
           </p>
-          {project.brand ? (
-            <Travel name={`mark-${slug}`}>
-              <BrandMark brand={project.brand} className={styles.mark} />
-            </Travel>
-          ) : project.logo ? (
-            <Travel name={`mark-${slug}`}>
-              <Image src={project.logo} alt="" width={240} height={240} className={styles.logo} priority />
+          {hasMark(project) ? (
+            <Travel name={`mark-${slug}`} late>
+              {markOf(project)}
             </Travel>
           ) : null}
         </header>
@@ -151,10 +157,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
             </a>
           ) : null}
-          <Link href={`/projects/${next.slug}`}>
-            Next: {next.title}
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-          </Link>
+          <NextProject
+            slug={next.slug}
+            title={next.title}
+            mark={hasMark(next) ? markOf(next) : null}
+          />
         </footer>
       </article>
 

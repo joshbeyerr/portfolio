@@ -302,6 +302,15 @@ html[data-intro="on"] .facts {
   white-space: nowrap;
 }
 
+/* A page's title, once it has moved up here. */
+.facts b {
+  display: inline-block;
+  font-weight: 400;
+  /* The same shape as the full size title, so the two line up as one grows into the other. */
+  line-height: 1.05;
+  color: var(--ink);
+}
+
 .facts [data-state="active"] {
   animation: fact-in 620ms cubic-bezier(.22, 1, .36, 1);
 }
@@ -682,7 +691,7 @@ html[data-intro="on"] .facts {
 }
 
 /* The page colour is different around the records, so it changes in step with the top bar. */
-html:active-view-transition body {
+html:active-view-transition:not([data-opening]) body {
   transition: background-color 420ms ease;
 }
 
@@ -708,7 +717,7 @@ html:active-view-transition body {
 }
 
 /* The hint is out of the way before the tabs come over, and back once they have left. */
-.record-hint {
+html:not([data-opening]) .record-hint {
   view-transition-name: hint;
 }
 
@@ -718,6 +727,27 @@ html:active-view-transition body {
 
 ::view-transition-new(hint):only-child {
   animation: page-out 260ms ease 400ms reverse both;
+}
+
+/* What moves goes in front of what fades. Otherwise a new page is drawn over everything. */
+::view-transition-group(.travel) {
+  z-index: 3;
+}
+
+::view-transition-group(.top-bar) {
+  z-index: 1;
+}
+
+::view-transition-group(.tabs),
+::view-transition-group(hint) {
+  z-index: 2;
+}
+
+/* Changing the theme: the new one opens over the old one. The circle is in components/top-bar.tsx. */
+html[data-opening]::view-transition-old(root),
+html[data-opening]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* The browser's back and forward buttons skip all of this, so their pages fade in on their own.
@@ -770,8 +800,20 @@ html:has([data-cabin])::view-transition-group(cabin) {
 
 /* A card's title and logo on their way to the page it opens, or back. */
 ::view-transition-group(.travel) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(.3, .8, .2, 1);
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(.4, .1, .1, 1);
+}
+
+/* One takes over from the other early, so the text is never seen double. */
+::view-transition-old(.travel),
+::view-transition-new(.travel) {
+  animation-duration: 180ms;
+}
+
+/* The logo follows its title. */
+::view-transition-group(.late) {
+  animation-delay: 45ms;
+  animation-fill-mode: both;
 }
 
 /* Sized by height, so text keeps its shape however wide the box is. */

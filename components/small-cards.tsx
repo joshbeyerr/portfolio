@@ -107,7 +107,7 @@ export function LogoCard({ logo, ...header }: FeatureHeaderProps & { logo: strin
     <article className={`${frame} ${styles.flip}`}>
       <FeatureHeader {...header} />
       <div className={styles.logo}>
-        <Travel name={`mark-${header.href.split("/").pop()}`}>
+        <Travel name={`mark-${header.href.split("/").pop()}`} late>
           <Image src={logo} alt="" width={240} height={240} />
         </Travel>
       </div>

@@ -1,5 +1,5 @@
 import { animate, type AnimationPlaybackControls } from "motion/react";
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 type Screen = "first" | "second";
 
@@ -58,7 +58,8 @@ export function useTwoScreens({ first, second, cue, ready }: {
     readyRef.current = ready;
   }, [ready]);
 
-  useEffect(() => {
+  /* A layout effect, so it lets go of the scroll before the next page sets its own. */
+  useLayoutEffect(() => {
     const one = first.current;
     const two = second.current;
     if (!one || !two || matchMedia("(prefers-reduced-motion: reduce)").matches) {

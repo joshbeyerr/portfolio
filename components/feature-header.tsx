@@ -41,7 +41,7 @@ export function FeatureHeader({ title, line, role, dates, href, brand }: Feature
         </p>
       </div>
       {brand ? (
-        <Travel name={`mark-${slug}`}>
+        <Travel name={`mark-${slug}`} late>
           <BrandMark brand={brand} />
         </Travel>
       ) : null}

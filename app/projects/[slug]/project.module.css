@@ -169,39 +169,34 @@
 }
 
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 24px;
   margin-top: 36px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
 }
 
-.footer a {
+.footer > a[target] {
+  margin-bottom: 14px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
 }
 
-.footer svg {
+.footer > a[target] svg {
   transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
 }
 
-.footer a:focus-visible {
+.footer > a[target]:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
-  .footer a:hover {
+  .footer > a[target]:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
 
-  .footer a:hover svg {
+  .footer > a[target]:hover svg {
     transform: translateX(3px);
   }
 }

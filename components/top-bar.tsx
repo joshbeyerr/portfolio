@@ -4,10 +4,12 @@
 
 import Link from "next/link";
 import { ArrowRight, Heart, Moon, Music2, Sun } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition, type MouseEvent } from "react";
 
 import { MusicPanel } from "@/components/music-panel";
+import { Travel } from "@/components/travel";
 import { throughTheDoor } from "@/lib/cabin-door";
+import { type Docked, useDocked } from "@/lib/docked-title";
 import { navigationItems } from "@/lib/site-data";
 import { isGoingBack, markVisited } from "@/lib/return-home";
 import type { SpotifyPlayback } from "@/lib/spotify";
@@ -16,6 +18,8 @@ import { usePlayback } from "@/lib/use-playback";
 
 type TopBarProps = {
   activePath: string;
+  /** The project the page is about, whose title can move up here. */
+  slug?: string;
   /** Lines for the top bar that come from the server. */
   facts: string[];
 };
@@ -32,7 +36,32 @@ function subscribeToTheme(onChange: () => void) {
   return () => window.removeEventListener(THEME_EVENT, onChange);
 }
 
+/** Makes a change to the whole page appear in a circle that opens from one point. */
+function openOutFrom(x: number, y: number, change: () => void) {
+  const root = document.documentElement;
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    change();
+    return;
+  }
+  root.dataset.opening = "";
+  const transition = document.startViewTransition(change);
+  transition.ready.then(
+    () => {
+      const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        { duration: 620, easing: "cubic-bezier(.5, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    },
+    () => {},
+  );
+  transition.finished.finally(() => {
+    delete root.dataset.opening;
+  });
+}
+
 const FACT_SECONDS = 5;
+const SUN_FACT = "The card shadows follow the sun in Toronto";
 
 /* The line that was showing when the last page closed, so a new page picks up from it. */
 let lastLine: string | null = null;
@@ -48,11 +77,18 @@ function shuffle(items: string[]) {
 
 /**
  * One line at a time, rolling over like a departure board: something about Josh, then a bit of
- * trivia, and so on. Waits under the pointer; a click skips on.
+ * trivia, and so on. Waits under the pointer; a click skips on. When a page's title has scrolled out
+ * of sight it rolls in here and stays, and a click goes back up to it.
  */
-function Facts({ facts }: { facts: string[] }) {
+function Facts({ facts, docked }: { facts: string[]; docked: Docked | null }) {
   /* Opens on a fixed line, so the server and the browser agree. */
   const [line, setLine] = useState(() => ({ now: lastLine ?? facts[0] ?? trivia[0], past: "" }));
+  const [title, setTitle] = useState(docked);
+  if (title !== docked) {
+    setTitle(docked);
+    /* Rolls from the fact to the title, or back to the same fact. */
+    setLine(({ now }) => ({ now, past: docked ? now : (title?.title ?? "") }));
+  }
   const [held, setHeld] = useState(false);
   const turn = useRef(0);
   const deck = useRef<string[]>([]);
@@ -75,7 +111,7 @@ function Facts({ facts }: { facts: string[] }) {
   }, [facts]);
 
   useEffect(() => {
-    if (held || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (held || docked || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -83,7 +119,7 @@ function Facts({ facts }: { facts: string[] }) {
       if (!document.documentElement.dataset.intro) advance();
     }, FACT_SECONDS * 1000);
     return () => window.clearInterval(timer);
-  }, [advance, held]);
+  }, [advance, docked, held]);
 
   return (
     <button
@@ -91,16 +127,24 @@ function Facts({ facts }: { facts: string[] }) {
       className="facts"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
-      onClick={advance}
+      onClick={docked ? () => window.scrollTo({ top: 0 }) : advance}
     >
       {line.past ? (
         <span key={line.past} data-state="past" aria-hidden="true">
           {line.past}
         </span>
       ) : null}
-      <span key={line.now} data-state={line.past ? "active" : "still"}>
-        {line.now}
-      </span>
+      {docked ? (
+        <span key={docked.slug} data-state="active">
+          <Travel name={`title-${docked.slug}`}>
+            <b>{docked.title}</b>
+          </Travel>
+        </span>
+      ) : (
+        <span key={line.now} data-state={line.past ? "active" : "still"}>
+          {line.now}
+        </span>
+      )}
     </button>
   );
 }
@@ -211,7 +255,7 @@ function useHomeSection(enabled: boolean) {
   return section;
 }
 
-export function TopBar({ activePath, facts }: TopBarProps) {
+export function TopBar({ activePath, slug, facts }: TopBarProps) {
   const playback = usePlayback();
 
   useEffect(markVisited, []);
@@ -220,15 +264,19 @@ export function TopBar({ activePath, facts }: TopBarProps) {
     ? `${playback.isPlaying ? "Listening to" : "Last played"} ${playback.trackName} by ${playback.artistName}`
     : null;
   /* Kept stable, so the timer only restarts when the song changes. */
-  const allFacts = useMemo(() => (song ? [...facts, song] : facts), [facts, song]);
+  const allFacts = useMemo(() => [...facts, SUN_FACT, ...(song ? [song] : [])], [facts, song]);
+  const docked = useDocked(slug);
   const homeSection = useHomeSection(activePath === "/work");
   const current = activePath === "/work" ? homeSection : activePath;
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "light");
-  const handleThemeToggle = () => {
+  const handleThemeToggle = (event: MouseEvent<HTMLButtonElement>) => {
     const nextTheme = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = nextTheme;
-    window.localStorage.setItem("portfolio-theme", nextTheme);
-    window.dispatchEvent(new Event(THEME_EVENT));
+    const box = event.currentTarget.getBoundingClientRect();
+    openOutFrom(box.left + box.width / 2, box.top + box.height / 2, () => {
+      document.documentElement.dataset.theme = nextTheme;
+      window.localStorage.setItem("portfolio-theme", nextTheme);
+      window.dispatchEvent(new Event(THEME_EVENT));
+    });
   };
 
   return (
@@ -240,7 +288,7 @@ export function TopBar({ activePath, facts }: TopBarProps) {
         </Link>
 
         {/* The records are enough to look at. */}
-        {activePath === "/vinyl" ? null : <Facts facts={allFacts} />}
+        {activePath === "/vinyl" ? null : <Facts facts={allFacts} docked={docked} />}
 
         {/* On its own, so it glides over when the hint beside it comes or goes. */}
         <ViewTransition name="tabs" share="tabs" default="none">

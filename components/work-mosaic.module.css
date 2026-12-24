@@ -124,7 +124,8 @@
   border-radius: 0;
   background: #f5f5f5;
   padding: 32px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+  /* Follows the real sun in Toronto. See lib/sun.ts. */
+  box-shadow: var(--sun, 0 8px 20px rgba(0, 0, 0, 0.04));
   transition: transform 500ms cubic-bezier(.2, .8, .3, 1);
 }
 
